@@ -1,4 +1,4 @@
-namespace ElectroParts.ViewModels
+namespace ElectroParts.Web.ViewModels
 {
     public class ErrorViewModel
     {

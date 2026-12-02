@@ -1,6 +1,6 @@
-﻿namespace ElectroParts.ViewModels.Part
+﻿namespace ElectroParts.Web.ViewModels.Part
 {
-    using ElectroParts.ViewModels.Device;
+    using ElectroParts.Web.ViewModels.Device;
 
     public class PartDetailsViewModel : PartListViewModel
     {

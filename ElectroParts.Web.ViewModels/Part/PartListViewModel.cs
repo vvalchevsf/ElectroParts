@@ -1,18 +1,17 @@
-﻿namespace ElectroParts.ViewModels.Device
+﻿namespace ElectroParts.Web.ViewModels.Part
 {
-    public class DeviceListViewModel
+    public class PartListViewModel
     {
         public int Id { get; set; }
 
         public string Name { get; set; } = null!;
 
-        public string? Model { get; set; }
-
-        public string DeviceTypeName { get; set; } = null!;
+        public string PartTypeName { get; set; } = null!;
 
         public int ManufacturerId { get; set; }
 
         public string ManufacturerName { get; set; } = null!;
+
+        public string? ShortDescription { get; set; }
     }
 }
-

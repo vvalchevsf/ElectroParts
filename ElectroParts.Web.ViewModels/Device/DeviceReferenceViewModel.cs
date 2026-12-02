@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.ViewModels.Device
+﻿namespace ElectroParts.Web.ViewModels.Device
 {
     public class DeviceReferenceViewModel
     {

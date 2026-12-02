@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.ViewModels.Part
+﻿namespace ElectroParts.Web.ViewModels.Part
 {
     public class PartReferenceViewModel
     {

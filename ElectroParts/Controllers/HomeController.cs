@@ -1,6 +1,4 @@
-using ElectroParts.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 
 namespace ElectroParts.Controllers
 {

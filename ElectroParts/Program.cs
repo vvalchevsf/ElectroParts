@@ -23,7 +23,7 @@ namespace ElectroParts
             builder.Services.AddScoped<IPartTypeService, PartTypeService>();
             builder.Services.AddScoped<IDeviceTypeService, DeviceTypeService>();
 
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+            var connectionString = builder.Configuration.GetConnectionString("ElectroPartsDbContext") ?? throw new InvalidOperationException("Connection string 'ElectroPartsDbContext' not found.");
             builder.Services.AddDbContext<ElectroPartsDbContext>(options =>
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();

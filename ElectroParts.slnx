@@ -11,4 +11,5 @@
     <Project Path="ElectroParts/ElectroParts.csproj" />
   </Folder>
   <Project Path="ElectroParts.Common/ElectroParts.Common.csproj" />
+  <Project Path="ElectroParts.Web.ViewModels/ElectroParts.Web.ViewModels.csproj" Id="67f8168b-458c-43da-ba79-3b82886f7922" />
 </Solution>

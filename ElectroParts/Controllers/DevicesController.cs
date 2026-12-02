@@ -2,11 +2,10 @@
 {
     using ElectroParts.Common;
     using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.DTOs.Device.Request;
-    using ElectroParts.Services.DTOs.Device.Response;
+    using ElectroParts.Services.DTOs.Device.Request;    
     using ElectroParts.Services.DTOs.Manufacturer.Request;
-    using ElectroParts.ViewModels.Device;
-    using ElectroParts.ViewModels.Part;
+    using ElectroParts.Web.ViewModels.Device;
+    using ElectroParts.Web.ViewModels.Part;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using ElectroParts.Services.DTOs.Part.Request;
