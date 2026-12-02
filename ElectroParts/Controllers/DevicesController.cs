@@ -2,13 +2,13 @@
 {
     using ElectroParts.Common;
     using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.DTOs.Device.Request;    
-    using ElectroParts.Services.DTOs.Manufacturer.Request;
+    using ElectroParts.Services.Core.Data.Device.Request;    
+    using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using ElectroParts.Web.ViewModels.Device;
     using ElectroParts.Web.ViewModels.Part;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using ElectroParts.Services.DTOs.Part.Request;
+    using ElectroParts.Services.Core.Data.Part.Request;
 
     public class DevicesController : BaseController
     {

@@ -2,7 +2,7 @@
 {
     using ElectroParts.Common;
     using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.DTOs.Manufacturer.Request;
+    using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 

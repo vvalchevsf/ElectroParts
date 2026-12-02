@@ -1,7 +1,7 @@
 ﻿namespace ElectroParts.Services.Contracts
 {
-    using ElectroParts.Services.DTOs.PartType.Request;
-    using ElectroParts.Services.DTOs.PartType.Response;
+    using ElectroParts.Services.Core.Data.PartType.Request;
+    using ElectroParts.Services.Core.Data.PartType.Response;
 
     public interface IPartTypeService
     {

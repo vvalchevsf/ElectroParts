@@ -1,7 +1,7 @@
 ﻿namespace ElectroParts.Services.Contracts
 {
-    using ElectroParts.Services.DTOs.Manufacturer.Request;
-    using ElectroParts.Services.DTOs.Manufacturer.Response;
+    using ElectroParts.Services.Core.Data.Manufacturer.Request;
+    using ElectroParts.Services.Core.Data.Manufacturer.Response;
 
     public interface IManufacturerService
     {

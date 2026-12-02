@@ -1,7 +1,7 @@
 ﻿namespace ElectroParts.Controllers
 {
     using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.DTOs.DeviceType.Request;
+    using ElectroParts.Services.Core.Data.DeviceType.Request;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 

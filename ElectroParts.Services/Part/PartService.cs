@@ -2,9 +2,9 @@
 {
     using ElectroParts.Data;
     using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.DTOs.Part.Request;
-    using ElectroParts.Services.DTOs.Part.Response;
-    using ElectroParts.Services.DTOs.Device.Response;
+    using ElectroParts.Services.Core.Data.Part.Request;
+    using ElectroParts.Services.Core.Data.Part.Response;
+    using ElectroParts.Services.Core.Data.Device.Response;
     using Microsoft.EntityFrameworkCore;
 
     public class PartService : IPartService

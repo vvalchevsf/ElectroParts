@@ -4,7 +4,7 @@
     <Project Path="ElectroParts.Data/ElectroParts.Data.csproj" />
   </Folder>
   <Folder Name="/Services/">
-    <Project Path="ElectroParts.Services.DTOs/ElectroParts.Services.DTOs.csproj" />
+    <Project Path="ElectroParts.Services.Core.Data/ElectroParts.Services.Core.Data.csproj" />
     <Project Path="ElectroParts.Services/ElectroParts.Services.csproj" />
   </Folder>
   <Folder Name="/Web/">

@@ -2,8 +2,8 @@
 {
     using ElectroParts.Data;
     using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.DTOs.PartType.Request;
-    using ElectroParts.Services.DTOs.PartType.Response;
+    using ElectroParts.Services.Core.Data.PartType.Request;
+    using ElectroParts.Services.Core.Data.PartType.Response;
     using Microsoft.EntityFrameworkCore;
     using ElectroParts.Data.Models;
 

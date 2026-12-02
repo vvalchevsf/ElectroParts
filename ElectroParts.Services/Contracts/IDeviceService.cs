@@ -1,7 +1,7 @@
 ﻿namespace ElectroParts.Services.Contracts
 {
-    using ElectroParts.Services.DTOs.Device.Request;
-    using ElectroParts.Services.DTOs.Device.Response;
+    using ElectroParts.Services.Core.Data.Device.Request;
+    using ElectroParts.Services.Core.Data.Device.Response;
 
     public interface IDeviceService
     {
