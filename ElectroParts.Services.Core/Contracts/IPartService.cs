@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Contracts
+﻿namespace ElectroParts.Services.Core.Contracts
 {
     using ElectroParts.Services.Core.Data.Part.Request;
     using ElectroParts.Services.Core.Data.Part.Response;
@@ -11,6 +11,8 @@
         Task<GetPartDetailsResponseData?> GetDetailsAsync(
             GetPartDetailsRequestData requestData);
 
-        Task AddAsync(AddPartRequestData requestData, string? userId);
+        Task AddAsync(AddPartRequestData requestData);
+
+        Task<GetPartCreateDataResponseData> GetPartCreateDataAsync();
     }
 }

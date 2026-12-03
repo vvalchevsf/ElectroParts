@@ -1,8 +1,7 @@
-﻿@using ElectroParts.Services.Core.Data.Manufacturer.Response
-@using ElectroParts.Services.Core.Data.PartType.Response
-@using ElectroParts.Services.Core.Data.Part.Request
-@using Microsoft.AspNetCore.Mvc.Rendering
-@model AddPartRequestData
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using ElectroParts.Web.ViewModels.Part.Select
+@using ElectroParts.Web.ViewModels.Part
+@model PartFormInputModel
 
 @{
     ViewData["Title"] = "Добавяне на част";
@@ -25,7 +24,7 @@
                 <label asp-for="PartTypeId" class="form-label">Тип част</label>
                 <select asp-for="PartTypeId"
                         class="form-select"
-                        asp-items="@(new SelectList((IEnumerable<GetPartTypesResponseData>)ViewBag.PartTypes, nameof(GetPartTypesResponseData.Id), nameof(GetPartTypesResponseData.Name)))">
+                        asp-items="@(new SelectList((IEnumerable<PartTypeSelectViewModel>)ViewBag.PartTypes, nameof(PartTypeSelectViewModel.Id), nameof(PartTypeSelectViewModel.Name)))">
                     <option value="">-- Избери тип --</option>
                 </select>
                 <span asp-validation-for="PartTypeId" class="text-danger"></span>
@@ -44,7 +43,7 @@
                 <label asp-for="ManufacturerId" class="form-label">Производител</label>
                 <select asp-for="ManufacturerId"
                         class="form-select"
-                        asp-items="@(new SelectList((IEnumerable<GetManufacturersResponseData>)ViewBag.Manufacturers, nameof(GetManufacturersResponseData.Id), nameof(GetManufacturersResponseData.Name)))">
+                        asp-items="@(new SelectList((IEnumerable<ManufacturerSelectViewModel>)ViewBag.Manufacturers, nameof(ManufacturerSelectViewModel.Id), nameof(ManufacturerSelectViewModel.Name)))">
                     <option value="">-- Избери производител --</option>
                 </select>
                 <span asp-validation-for="ManufacturerId" class="text-danger"></span>

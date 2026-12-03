@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Contracts
+﻿namespace ElectroParts.Services.Core.Contracts
 {
     using ElectroParts.Services.Core.Data.Device.Request;
     using ElectroParts.Services.Core.Data.Device.Response;
@@ -12,7 +12,7 @@
 
         Task AddAsync(AddDeviceRequestData requestData, string? userId);
 
-        Task<bool> UpdateAsync(int id, AddDeviceRequestData requestData);
+        Task<bool> UpdateAsync(int id, UpdateDeviceRequestData requestData);
 
         Task<bool> DeleteAsync(int id);
 

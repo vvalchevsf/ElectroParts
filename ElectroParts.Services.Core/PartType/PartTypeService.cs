@@ -1,7 +1,7 @@
-﻿namespace ElectroParts.Services.PartType
+﻿namespace ElectroParts.Services.Core.PartType
 {
     using ElectroParts.Data;
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.PartType.Request;
     using ElectroParts.Services.Core.Data.PartType.Response;
     using Microsoft.EntityFrameworkCore;

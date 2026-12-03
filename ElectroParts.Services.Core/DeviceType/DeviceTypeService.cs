@@ -1,7 +1,7 @@
-﻿namespace ElectroParts.Services.DeviceType
+﻿namespace ElectroParts.Services.Core.DeviceType
 {
     using ElectroParts.Data;
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.DeviceType.Request;
     using ElectroParts.Services.Core.Data.DeviceType.Response;
     using Microsoft.EntityFrameworkCore;

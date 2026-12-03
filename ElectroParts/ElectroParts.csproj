@@ -21,7 +21,8 @@
   <ItemGroup>
     <ProjectReference Include="..\ElectroParts.Common\ElectroParts.Common.csproj" />
     <ProjectReference Include="..\ElectroParts.Data\ElectroParts.Data.csproj" />
-    <ProjectReference Include="..\ElectroParts.Services\ElectroParts.Services.csproj" />
+    <ProjectReference Include="..\ElectroParts.Services.Core.Data\ElectroParts.Services.Core.Data.csproj" />
+    <ProjectReference Include="..\ElectroParts.Services.Core\ElectroParts.Services.Core.csproj" />
     <ProjectReference Include="..\ElectroParts.Web.ViewModels\ElectroParts.Web.ViewModels.csproj" />
   </ItemGroup>
 

@@ -1,7 +1,7 @@
-﻿namespace ElectroParts.Services.Part
+﻿namespace ElectroParts.Services.Core.Part
 {
     using ElectroParts.Data;
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Part.Request;
     using ElectroParts.Services.Core.Data.Part.Response;
     using ElectroParts.Services.Core.Data.Device.Response;
@@ -87,8 +87,32 @@
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<GetPartCreateDataResponseData> GetPartCreateDataAsync()
+        {
+            var responseData = new GetPartCreateDataResponseData
+            {
+                Manufacturers = await this.dbContext.Manufacturers
+                    .AsNoTracking()
+                    .Select(m => new ManufacturerResponseData
+                    {
+                        Id = m.Id,
+                        Name = m.Name
+                    })
+                    .ToArrayAsync(),
+                PartTypes = await this.dbContext.PartTypes
+                    .AsNoTracking()
+                    .Select(pt => new PartTypeResponseData
+                    {
+                        Id = pt.Id,
+                        Name = pt.Name
+                    })
+                    .ToArrayAsync()
+            };
 
-        public async Task AddAsync(AddPartRequestData requestData, string? userId)
+            return responseData;
+        }
+
+        public async Task AddAsync(AddPartRequestData requestData)
         {
             if (requestData == null)
             {
@@ -103,7 +127,7 @@
                 ShortDescription = requestData.ShortDescription,
                 Description = requestData.Description,
                 CreatedOn = DateTime.UtcNow,
-                CreatedByUserId = userId
+                CreatedByUserId = requestData.UserId
             };
 
             await this.dbContext.Parts.AddAsync(part);

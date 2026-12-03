@@ -1,10 +1,12 @@
-﻿namespace ElectroParts.Services.Device
+﻿namespace ElectroParts.Services.Core.Device
 {
     using ElectroParts.Data;
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Device.Request;
     using ElectroParts.Services.Core.Data.Device.Response;
     using Microsoft.EntityFrameworkCore;
+    using ElectroParts.Data.Models;
+
 
     public class DeviceService : IDeviceService
     {
@@ -96,8 +98,8 @@
             {
                 throw new ArgumentNullException(nameof(requestData));
             }
-
-            var device = new Data.Models.Device
+           
+            var device = new Device             
             {
                 Name = requestData.Name,
                 Model = requestData.Model,
@@ -113,7 +115,7 @@
         }
 
         public async Task<bool> UpdateAsync( int id,
-                                            AddDeviceRequestData requestData)
+                                            UpdateDeviceRequestData requestData)
         {
             if (requestData == null)
             {

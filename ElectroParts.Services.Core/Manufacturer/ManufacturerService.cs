@@ -1,8 +1,8 @@
-﻿namespace ElectroParts.Services.Manufacturer
+﻿namespace ElectroParts.Services.Core.Manufacturer
 {
     using ElectroParts.Data;
     using ElectroParts.Data.Models;
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using ElectroParts.Services.Core.Data.Manufacturer.Response;
     using Microsoft.EntityFrameworkCore;

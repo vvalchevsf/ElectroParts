@@ -1,9 +1,10 @@
-﻿namespace ElectroParts.Controllers
+﻿namespace ElectroParts.Core.Controllers
 {
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.DeviceType.Request;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using ElectroParts.Web.ViewModels.DeviceTypes;
 
     [Authorize]
     public class DeviceTypesController : Controller
@@ -23,14 +24,17 @@
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AddDeviceTypeRequestData request)
+        public async Task<IActionResult> Create(DeviceTypesCreateInputViewModel request)
         {
             if (!this.ModelState.IsValid)
             {
                 return this.View(request);
             }
 
-            var added = await this.deviceTypeService.AddAsync(request);
+            var added = await this.deviceTypeService.AddAsync(new AddDeviceTypeRequestData
+                                                                        {
+                                                                            Name = request.Name
+                                                                        });
 
             if (!added)
             {

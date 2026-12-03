@@ -1,7 +1,7 @@
 ﻿namespace ElectroParts.Controllers
 {
     using ElectroParts.Common;
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Device.Request;    
     using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using ElectroParts.Web.ViewModels.Device;
@@ -78,16 +78,25 @@
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AddDeviceRequestData requestData)
+        public async Task<IActionResult> Create(DeviceFormViewModel requestViewData)
         {
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid) 
             {
                 await LoadCreateViewDataAsync();
-                return View(requestData);
+                return View(requestViewData);
             }
 
             var userId = User.FindFirst(
                 System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+           
+            AddDeviceRequestData requestData = new AddDeviceRequestData
+            {
+                Name = requestViewData.Name,
+                Model = requestViewData.Model,
+                DeviceTypeId = requestViewData.DeviceTypeId,
+                ManufacturerId = requestViewData.ManufacturerId,
+                Description = requestViewData.Description
+            };
 
             await this.deviceService.AddAsync(requestData, userId);
 
@@ -110,7 +119,7 @@
 
             await LoadCreateViewDataAsync();
 
-            var model = new AddDeviceRequestData
+            var model = new DeviceFormViewModel
             {
                 Name = device.Name,
                 Model = device.Model,
@@ -126,14 +135,23 @@
         [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit( int id,
-                                                AddDeviceRequestData requestData)
+                                                DeviceFormViewModel requestViewData)
         {
             if (!ModelState.IsValid)
             {
                 await LoadCreateViewDataAsync();
                 ViewBag.DeviceId = id;
-                return View(requestData);
+                return View(requestViewData);
             }
+            
+            UpdateDeviceRequestData requestData = new UpdateDeviceRequestData
+            {
+                Name = requestViewData.Name,
+                Model = requestViewData.Model,
+                DeviceTypeId = requestViewData.DeviceTypeId,
+                ManufacturerId = requestViewData.ManufacturerId,
+                Description = requestViewData.Description
+            };
 
             var updated = await this.deviceService.UpdateAsync(id, requestData);
 
@@ -208,13 +226,21 @@
 
             var linkedPartIds = device.Parts.Select(p => p.Id).ToHashSet();
 
-            ViewBag.DeviceId = id;
-            ViewBag.DeviceName = device.Name;
-            ViewBag.AvailableParts = parts
-                .Where(p => !linkedPartIds.Contains(p.Id))
-                .ToList();
-
-            return View();
+            var model = new AddPartViewModel
+            {
+                DeviceId = device.Id,
+                DeviceName = device.Name,
+                AvailableParts = parts
+                    .Where(p => !linkedPartIds.Contains(p.Id))
+                    .Select(p => new PartSelectViewModel
+                    {
+                        Id = p.Id,
+                        Name = p.Name
+                    })
+                    .ToList()
+            };
+            
+            return View(model);
         }
 
         [HttpPost]

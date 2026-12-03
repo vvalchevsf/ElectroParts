@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ElectroParts.Data.Models\ElectroParts.Data.Models.csproj" />
     <ProjectReference Include="..\ElectroParts.Data\ElectroParts.Data.csproj" />
     <ProjectReference Include="..\ElectroParts.Services.Core.Data\ElectroParts.Services.Core.Data.csproj" />
   </ItemGroup>

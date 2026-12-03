@@ -1,9 +1,10 @@
 ﻿namespace ElectroParts.Controllers
 {
-    using ElectroParts.Services.Contracts;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.PartType.Request;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using ElectroParts.Web.ViewModels.PartTypes;
 
     [Authorize]
     public class PartTypesController : Controller
@@ -23,14 +24,17 @@
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AddPartTypeRequestData request)
+        public async Task<IActionResult> Create(PartTypesCreateInputViewModel request)
         {
             if (!this.ModelState.IsValid)
             {
                 return this.View(request);
             }
 
-            var added = await this.partTypeService.AddAsync(request);
+            var added = await this.partTypeService.AddAsync(new AddPartTypeRequestData
+                                                                        {
+                                                                            Name = request.Name
+                                                                        });
 
             if (!added)
             {
@@ -38,7 +42,10 @@
                     nameof(request.Name),
                     "Вече съществува тип част с това име.");
 
-                return this.View(request);
+                return this.View(new AddPartTypeRequestData
+                                        {
+                                            Name = request.Name
+                                        });
             }
 
             return this.RedirectToAction("Create", "Parts");

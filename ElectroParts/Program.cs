@@ -1,12 +1,12 @@
 namespace ElectroParts
 {
     using ElectroParts.Data;
-    using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.Device;
-    using ElectroParts.Services.DeviceType;
-    using ElectroParts.Services.Manufacturer;
-    using ElectroParts.Services.Part;
-    using ElectroParts.Services.PartType;
+    using ElectroParts.Services.Core.Contracts;
+    using ElectroParts.Services.Core.Device;
+    using ElectroParts.Services.Core.DeviceType;
+    using ElectroParts.Services.Core.Manufacturer;
+    using ElectroParts.Services.Core.Part;
+    using ElectroParts.Services.Core.PartType;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
 

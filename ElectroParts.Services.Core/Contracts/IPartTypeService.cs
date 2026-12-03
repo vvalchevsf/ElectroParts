@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Contracts
+﻿namespace ElectroParts.Services.Core.Contracts
 {
     using ElectroParts.Services.Core.Data.PartType.Request;
     using ElectroParts.Services.Core.Data.PartType.Response;

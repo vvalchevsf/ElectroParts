@@ -1,13 +1,13 @@
 ﻿namespace ElectroParts.Controllers
 {
-    using ElectroParts.Services.Contracts;
-    using ElectroParts.Services.Core.Data.Manufacturer.Request;
+    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Part.Request;
     using ElectroParts.Web.ViewModels.Device;
     using ElectroParts.Web.ViewModels.Part;
+    using ElectroParts.Web.ViewModels.Part.Select;
     using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;
-
+    using Microsoft.AspNetCore.Mvc;    
+        
     public class PartsController : Controller
     {
         private readonly IPartService partService;
@@ -84,41 +84,73 @@
         [Authorize]
         public async Task<IActionResult> Create()
         {
-            await LoadCreateViewDataAsync();
+            await GetPartFormOutputModelAsync();
             return View();
         }
 
-        private async Task LoadCreateViewDataAsync()
+        private async Task GetPartFormOutputModelAsync()
         {
-            var manufacturers = await this.manufacturerService.GetAllAsync(
-                new GetManufacturersRequestData
-                {
-                    SkipEntries = 0,
-                    TakeEntries = 1000
-                });
+            var responseData = await this.partService.GetPartCreateDataAsync();
+            
+            ViewBag.PartTypes = responseData.PartTypes.Select(pt => new PartTypeSelectViewModel
+                                                    {
+                                                            Id = pt.Id,
+                                                            Name = pt.Name
+                                                    }).ToList();
+            ViewBag.Manufacturers = responseData.Manufacturers.Select(m => new ManufacturerSelectViewModel
+                                                    {
+                                                            Id = m.Id,
+                                                            Name     = m.Name
+                                                    }).ToList();
 
-            var partTypes = await this.partTypeService.GetAllAsync();
+            //return new PartFormOutputViewModel
+            //{
+            //    PartTypes = responseData.PartTypes.Select(pt =>
+            //        new PartTypeSelectViewModel
+            //        {
+            //            Id = pt.Id,
+            //            Name = pt.Name
+            //        }).ToArray(),
 
-            ViewBag.Manufacturers = manufacturers;
-            ViewBag.PartTypes = partTypes;
+            //    Manufacturers = responseData.Manufacturers.Select(m =>
+            //        new ManufacturerSelectViewModel
+            //        {
+            //            Id = m.Id,
+            //            Name = m.Name
+            //        }).ToArray()
+            //};
+            
         }
 
 
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AddPartRequestData requestData)
+        public async Task<IActionResult> Create(PartFormInputModel requestData)
         {
             if (!ModelState.IsValid)
             {
-                await LoadCreateViewDataAsync();
+                await GetPartFormOutputModelAsync();
                 return View(requestData);
             }
 
             var userId = User.FindFirst(
                 System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-            await this.partService.AddAsync(requestData, userId);
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            await this.partService.AddAsync(new AddPartRequestData()
+            { 
+                Name = requestData.Name, 
+                PartTypeId = requestData.PartTypeId, 
+                ManufacturerId = requestData.ManufacturerId, 
+                ShortDescription = requestData.ShortDescription,
+                Description = requestData.Description,
+                UserId=userId
+                });
 
             return RedirectToAction(nameof(Index));
         }

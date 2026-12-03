@@ -1,4 +1,5 @@
-﻿@using ElectroParts.Services.Core.Data.Part.Response
+﻿@using ElectroParts.Web.ViewModels.Device
+@model AddPartViewModel
 
 @{
     ViewData["Title"] = "Добавяне на част към устройство";
@@ -6,18 +7,18 @@
 
 <h1>Добавяне на част</h1>
 
-<p>Устройство: <strong>@ViewBag.DeviceName</strong></p>
+<p>Устройство: <strong>@Model.DeviceName</strong></p>
 
-@if (ViewBag.AvailableParts.Count > 0)
+@if (Model.AvailableParts.Any())
 {
     <form asp-action="AddPart" method="post">
-        <input type="hidden" name="id" value="@ViewBag.DeviceId" />
+        <input type="hidden" name="id" value="@Model.DeviceId" />
 
         <div class="mb-3">
             <label for="partId" class="form-label">Избери част</label>
             <select id="partId" name="partId" class="form-select" required>
                 <option value="">-- Избери част --</option>
-                @foreach (GetPartsResponseData part in ViewBag.AvailableParts)
+                @foreach (var part in Model.AvailableParts)
                 {
                     <option value="@part.Id">@part.Name</option>
                 }
@@ -26,7 +27,7 @@
 
         <button type="submit" class="btn btn-primary">Добави</button>
         <a asp-action="Details"
-           asp-route-id="@ViewBag.DeviceId"
+           asp-route-id="@Model.DeviceId"
            class="btn btn-secondary">
             Отказ
         </a>
@@ -39,7 +40,7 @@ else
     </div>
 
     <a asp-action="Details"
-       asp-route-id="@ViewBag.DeviceId"
+       asp-route-id="@Model.DeviceId"
        class="btn btn-secondary">
         Обратно към устройството
     </a>
