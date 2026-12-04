@@ -1,14 +1,14 @@
 ﻿namespace ElectroParts.Services.Core.Data.Common
 {
-    public class ServiceResponse
+    using ElectroParts.Services.Core.Data.Common.Models;
+    public class ServiceResponse : ServiceResponseStatusModel
     {
-        public ServiceResponseStatus Status { get; set; }
-        public IEnumerable<string> ErrorsMessages { get; set; } = new List<string>();
+       
     }
 
-    public class ServiceResponse<T> : ServiceResponse
+    public class ServiceResponse<T> : ServiceResponseStatusModel
     {       
-        public T Data { get; set; } = default!;        
+        public T? Data { get; set; } = default!;        
     }
 }
 

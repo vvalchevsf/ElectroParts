@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.Manufacturer
 {
-    using ElectroParts.Data;
+    using ElectroParts.Data.Context;
     using ElectroParts.Data.Models;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Manufacturer.Request;

@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace ElectroParts.Data
+namespace ElectroParts.Data.Context
 {
     using Microsoft.AspNetCore.Identity;
     public class ElectroPartsDbContext : IdentityDbContext

@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.DeviceType
 {
-    using ElectroParts.Data;
+    using ElectroParts.Data.Repository.Contracts;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.DeviceType.Request;
     using ElectroParts.Services.Core.Data.DeviceType.Response;
@@ -10,16 +10,17 @@
 
     public class DeviceTypeService : IDeviceTypeService
     {
-        private readonly ElectroPartsDbContext dbContext;
+        //private readonly ElectroPartsDbContext dbContext;
+        private readonly IDeviceTypeRepository deviceTypeRepository;
 
-        public DeviceTypeService(ElectroPartsDbContext dbContext)
+        public DeviceTypeService(IDeviceTypeRepository deviceTypeRepository)
         {
-            this.dbContext = dbContext;
+            this.deviceTypeRepository = deviceTypeRepository;
         }
 
         public async Task<ServiceResponse<IEnumerable<GetDeviceTypesResponseData>>> GetAllAsync()
         {
-            var deviceTypes = await this.dbContext.DeviceTypes
+            var deviceTypes = await this.deviceTypeRepository.AllAsNoTracking()
                 .OrderBy(dt => dt.Id)
                 .Select(dt => new GetDeviceTypesResponseData
                 {
@@ -44,8 +45,7 @@
                 return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
 
-            var exists = await this.dbContext.DeviceTypes
-                .AnyAsync(dt => dt.Name == name);
+            var exists = await this.deviceTypeRepository.AnyAsync(name);
 
             if (exists)
             {
@@ -57,8 +57,8 @@
                 Name = name
             };
 
-            await this.dbContext.DeviceTypes.AddAsync(deviceType);
-            await this.dbContext.SaveChangesAsync();
+            await this.deviceTypeRepository.AddAsync(deviceType);
+            await this.deviceTypeRepository.SaveChangesAsync();
 
             return new ServiceResponse { Status = ServiceResponseStatus.Success };
         }

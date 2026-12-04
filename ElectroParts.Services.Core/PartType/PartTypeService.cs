@@ -1,25 +1,25 @@
 ﻿namespace ElectroParts.Services.Core.PartType
 {
-    using ElectroParts.Data;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.PartType.Request;
     using ElectroParts.Services.Core.Data.PartType.Response;
+    using ElectroParts.Data.Repository.Contracts;
     using Microsoft.EntityFrameworkCore;
     using ElectroParts.Data.Models;
     using ElectroParts.Services.Core.Data.Common;
 
     public class PartTypeService : IPartTypeService
     {
-        private readonly ElectroPartsDbContext dbContext;
-
-        public PartTypeService(ElectroPartsDbContext dbContext)
+        //private readonly ElectroPartsDbContext dbContext;
+        private readonly IPartTypeRepository partTypeRepository;
+        public PartTypeService(IPartTypeRepository partTypeRepository)
         {
-            this.dbContext = dbContext;
+            this.partTypeRepository = partTypeRepository;
         }
 
         public async Task<ServiceResponse<IEnumerable<GetPartTypesResponseData>>> GetAllAsync()
         {
-            var partTypes = await this.dbContext.PartTypes
+            var partTypes = await this.partTypeRepository.AllAsNoTracking()
                 .OrderBy(pt => pt.Id)
                 .Select(pt => new GetPartTypesResponseData
                 {
@@ -49,8 +49,7 @@
                 };
             }
 
-            var exists = await this.dbContext.PartTypes
-                .AnyAsync(pt => pt.Name == name);
+            var exists = await this.partTypeRepository.AnyAsync(name);
 
             if (exists)
             {
@@ -65,8 +64,8 @@
                 Name = name
             };
 
-            await this.dbContext.PartTypes.AddAsync(partType);
-            await this.dbContext.SaveChangesAsync();
+            await this.partTypeRepository.AddAsync(partType);
+            await this.partTypeRepository.SaveChangesAsync();
 
             return new ServiceResponse
             {

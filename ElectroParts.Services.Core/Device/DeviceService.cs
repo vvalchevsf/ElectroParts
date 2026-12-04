@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.Device
 {
-    using ElectroParts.Data;
+    using ElectroParts.Data.Context;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Device.Request;
     using ElectroParts.Services.Core.Data.Device.Response;
