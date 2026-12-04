@@ -5,6 +5,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using ElectroParts.Web.ViewModels.PartTypes;
+    using ElectroParts.Services.Core.Data.Common;
 
     [Authorize]
     public class PartTypesController : Controller
@@ -36,7 +37,7 @@
                                                                             Name = request.Name
                                                                         });
 
-            if (!added)
+            if (added.Status == ServiceResponseStatus.DuplicateRecord)
             {
                 this.ModelState.AddModelError(
                     nameof(request.Name),

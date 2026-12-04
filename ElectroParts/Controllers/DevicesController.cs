@@ -9,6 +9,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using ElectroParts.Services.Core.Data.Part.Request;
+    using ElectroParts.Services.Core.Data.Common;
 
     public class DevicesController : BaseController
     {
@@ -39,7 +40,7 @@
 
             var devices = await deviceService.GetAllAsync(requestData);
 
-            var model = devices.Select(d => new DeviceListViewModel
+            var model = devices.Data.Select(d => new DeviceListViewModel
             {
                 Id = d.Id,
                 Name = d.Name,
@@ -121,11 +122,11 @@
 
             var model = new DeviceFormViewModel
             {
-                Name = device.Name,
-                Model = device.Model,
-                DeviceTypeId = device.DeviceTypeId,
-                ManufacturerId = device.ManufacturerId,
-                Description = device.Description
+                Name = device.Data.Name,
+                Model = device.Data.Model,
+                DeviceTypeId = device.Data.DeviceTypeId,
+                ManufacturerId = device.Data.ManufacturerId,
+                Description = device.Data.Description
             };
             ViewBag.DeviceId = id;
             return View(model);
@@ -155,7 +156,7 @@
 
             var updated = await this.deviceService.UpdateAsync(id, requestData);
 
-            if (!updated)
+            if (updated.Status != ServiceResponseStatus.Success)
             {
                 return NotFound();
             }
@@ -176,15 +177,15 @@
 
             var model = new DeviceDetailsViewModel
             {
-                Id = device.Id,
-                Name = device.Name,
-                Model = device.Model,
-                DeviceTypeName = device.DeviceTypeName,
-                ManufacturerId = device.ManufacturerId,
-                ManufacturerName = device.ManufacturerName,
-                Description = device.Description,
-                CreatedOn = device.CreatedOn,
-                Parts = device.Parts.Select(p =>
+                Id = device.Data.Id,
+                Name = device.Data.Name,
+                Model = device.Data.Model,
+                DeviceTypeName = device.Data.DeviceTypeName,
+                ManufacturerId = device.Data.ManufacturerId,
+                ManufacturerName = device.Data.ManufacturerName,
+                Description = device.Data.Description,
+                CreatedOn = device.Data.CreatedOn,
+                Parts = device.Data.Parts.Select(p =>
                     new PartReferenceViewModel { Id = p.Id, Name = p.Name })
             };
 
@@ -198,7 +199,7 @@
         {
             var deleted = await this.deviceService.DeleteAsync(id);
 
-            if (!deleted)
+            if (deleted.Status != ServiceResponseStatus.Success)
             {
                 return NotFound();
             }
@@ -224,13 +225,13 @@
                     TakeEntries = 1000
                 });
 
-            var linkedPartIds = device.Parts.Select(p => p.Id).ToHashSet();
+            var linkedPartIds = device.Data.Parts.Select(p => p.Id).ToHashSet();
 
             var model = new AddPartViewModel
             {
-                DeviceId = device.Id,
-                DeviceName = device.Name,
-                AvailableParts = parts
+                DeviceId = device.Data.Id,
+                DeviceName = device.Data.Name,
+                AvailableParts = parts.Data
                     .Where(p => !linkedPartIds.Contains(p.Id))
                     .Select(p => new PartSelectViewModel
                     {
@@ -250,7 +251,7 @@
         {
             var added = await this.deviceService.AddPartAsync(id, partId);
 
-            if (!added)
+            if (added.Status != ServiceResponseStatus.Success)
             {
                 return NotFound();
             }
@@ -265,7 +266,7 @@
         {
             var removed = await this.deviceService.RemovePartAsync(id, partId);
 
-            if (!removed)
+            if (removed.Status != ServiceResponseStatus.Success)
             {
                 return NotFound();
             }
@@ -291,15 +292,15 @@
 
             var model = new DeviceDetailsViewModel
             {
-                Id = device.Id,
-                Name = device.Name,
-                Model = device.Model,
-                DeviceTypeName = device.DeviceTypeName,
-                ManufacturerId = device.ManufacturerId,
-                ManufacturerName = device.ManufacturerName,
-                Description = device.Description,
-                CreatedOn = device.CreatedOn,
-                Parts = device.Parts.Select(p => new PartReferenceViewModel
+                Id = device.Data.Id,
+                Name = device.Data.Name,
+                Model = device.Data.Model,
+                DeviceTypeName = device.Data.DeviceTypeName,
+                ManufacturerId = device.Data.ManufacturerId,
+                ManufacturerName = device.Data.ManufacturerName,
+                Description = device.Data.Description,
+                CreatedOn = device.Data.CreatedOn,
+                Parts = device.Data.Parts.Select(p => new PartReferenceViewModel
                 {
                     Id = p.Id,
                     Name = p.Name

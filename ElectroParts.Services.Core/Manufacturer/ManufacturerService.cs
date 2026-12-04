@@ -6,6 +6,7 @@
     using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using ElectroParts.Services.Core.Data.Manufacturer.Response;
     using Microsoft.EntityFrameworkCore;
+    using ElectroParts.Services.Core.Data.Common;
 
     public class ManufacturerService : IManufacturerService
     {
@@ -16,27 +17,34 @@
             this.dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GetManufacturersResponseData>> GetAllAsync(
+        public async Task<ServiceResponse<IEnumerable<GetManufacturersResponseData>>> GetAllAsync(
             GetManufacturersRequestData requestData)
-        {
+        {          
             if (requestData == null)
-            {
-                throw new ArgumentNullException(nameof(requestData));
+            {   return new ServiceResponse<IEnumerable<GetManufacturersResponseData>>
+                { 
+                    Status = ServiceResponseStatus.InvalidInput
+                };               
             }
 
             if (requestData.SkipEntries < 0)
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(requestData.SkipEntries));
+                return new ServiceResponse<IEnumerable<GetManufacturersResponseData>>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
             if (requestData.TakeEntries <= 0)
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(requestData.TakeEntries));
+                return new ServiceResponse<IEnumerable<GetManufacturersResponseData>>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
-
-            return await dbContext.Manufacturers
+            
+            var data = await dbContext.Manufacturers
+                .AsNoTracking()
                 .OrderBy(m => m.Id)
                 .Skip(requestData.SkipEntries)
                 .Take(requestData.TakeEntries)
@@ -48,13 +56,37 @@
                     Url = m.Url
                 })
                 .ToArrayAsync();
+            return  new ServiceResponse<IEnumerable<GetManufacturersResponseData>>
+                        {
+                            Status = ServiceResponseStatus.Success,
+                Data = data
+                        };
         }
 
-        public async Task AddAsync(AddManufacturerRequestData requestData)
+        //
+        //TODO:For future implementation of pagination, we can use the following code snippet to get the data from the database.
+        //            .Skip(requestData.SkipEntries)
+        //            .Take(requestData.TakeEntries)
+        //            .Select(m => new GetManufacturersResponseData
+        //            {
+        //                Id = m.Id,
+        //                Name = m.Name,
+        //                Address = m.Address,
+        //                Url = m.Url
+        //            })
+        //            .ToArrayAsync();
+        //    }
+        //}
+
+        public async Task<ServiceResponse> AddAsync(AddManufacturerRequestData requestData)
         {
+            
             if (requestData == null)
             {
-                throw new ArgumentNullException(nameof(requestData));
+                return new ServiceResponse
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
             var manufacturer = new Manufacturer
@@ -66,6 +98,10 @@
 
             await dbContext.Manufacturers.AddAsync(manufacturer);
             await dbContext.SaveChangesAsync();
+            return new ServiceResponse
+            {
+                Status = ServiceResponseStatus.Success
+            };
         }
     }
 }

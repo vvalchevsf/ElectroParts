@@ -6,6 +6,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using ElectroParts.Web.ViewModels.Manufacturers;
+    using ElectroParts.Services.Core.Data.Common;
 
     public class ManufacturersController : Controller
     {
@@ -25,7 +26,7 @@
                 TakeEntries = ApplicationConstants.DefaultTakeEntries
             };
 
-            var manufacturers = (await manufacturerService.GetAllAsync(requestData))
+            IReadOnlyCollection<ManufacturersGetAllViewModel> manufacturers = (await manufacturerService.GetAllAsync(requestData)).Data
                                 .Select(m => new ManufacturersGetAllViewModel
                                 {
                                     Name = m.Name,

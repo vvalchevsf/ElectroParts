@@ -2,12 +2,17 @@
 {
     using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using ElectroParts.Services.Core.Data.Manufacturer.Response;
+    using ElectroParts.Services.Core.Data.Common;
 
     public interface IManufacturerService
     {
-        Task<IEnumerable<GetManufacturersResponseData>> GetAllAsync(
+        Task<ServiceResponse<IEnumerable<GetManufacturersResponseData>>> GetAllAsync(
             GetManufacturersRequestData requestData);
 
-        Task AddAsync(AddManufacturerRequestData requestData);
+        Task<ServiceResponse> AddAsync(AddManufacturerRequestData requestData);
+
+        //Task GetCountAsync();
+
+
     }
 }

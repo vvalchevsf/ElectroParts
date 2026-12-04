@@ -6,6 +6,7 @@
     using ElectroParts.Services.Core.Data.PartType.Response;
     using Microsoft.EntityFrameworkCore;
     using ElectroParts.Data.Models;
+    using ElectroParts.Services.Core.Data.Common;
 
     public class PartTypeService : IPartTypeService
     {
@@ -16,9 +17,9 @@
             this.dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GetPartTypesResponseData>> GetAllAsync()
+        public async Task<ServiceResponse<IEnumerable<GetPartTypesResponseData>>> GetAllAsync()
         {
-            return await this.dbContext.PartTypes
+            var partTypes = await this.dbContext.PartTypes
                 .OrderBy(pt => pt.Id)
                 .Select(pt => new GetPartTypesResponseData
                 {
@@ -26,16 +27,26 @@
                     Name = pt.Name
                 })
                 .ToArrayAsync();
+
+            return new ServiceResponse<IEnumerable<GetPartTypesResponseData>>
+            {
+                Data = partTypes,
+                Status = ServiceResponseStatus.Success
+            };
         }
     
 
-         public async Task<bool> AddAsync(AddPartTypeRequestData request)
+         public async Task<ServiceResponse> AddAsync(AddPartTypeRequestData request)
         {
+            
             var name = request.Name.Trim();
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                return false;
+                return new ServiceResponse
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
             var exists = await this.dbContext.PartTypes
@@ -43,9 +54,12 @@
 
             if (exists)
             {
-                return false;
+                return new ServiceResponse
+                {
+                    Status = ServiceResponseStatus.DuplicateRecord
+                };
             }
-
+            
             var partType = new PartType
             {
                 Name = name
@@ -54,7 +68,10 @@
             await this.dbContext.PartTypes.AddAsync(partType);
             await this.dbContext.SaveChangesAsync();
 
-            return true;
+            return new ServiceResponse
+            {
+                Status = ServiceResponseStatus.Success
+            };
         }
     } 
 }

@@ -2,12 +2,13 @@
 {
     using ElectroParts.Services.Core.Data.PartType.Request;
     using ElectroParts.Services.Core.Data.PartType.Response;
+    using ElectroParts.Services.Core.Data.Common;
 
     public interface IPartTypeService
     {
-        Task<IEnumerable<GetPartTypesResponseData>> GetAllAsync();
+        Task<ServiceResponse<IEnumerable<GetPartTypesResponseData>>> GetAllAsync();
 
-        Task<bool> AddAsync(AddPartTypeRequestData request);
+        Task<ServiceResponse> AddAsync(AddPartTypeRequestData request);
     }
 }
 

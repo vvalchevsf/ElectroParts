@@ -6,8 +6,9 @@
     using ElectroParts.Web.ViewModels.Part;
     using ElectroParts.Web.ViewModels.Part.Select;
     using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;    
-        
+    using Microsoft.AspNetCore.Mvc;   
+    using ElectroParts.Services.Core.Data.Common;    
+
     public class PartsController : Controller
     {
         private readonly IPartService partService;
@@ -33,15 +34,16 @@
 
             var parts = await this.partService.GetAllAsync(requestData);
 
-            var model = parts.Select(p => new PartListViewModel
-            {
-                Id = p.Id,
-                Name = p.Name,
-                PartTypeName = p.PartTypeName,
-                ManufacturerId = p.ManufacturerId,
-                ManufacturerName = p.ManufacturerName,
-                ShortDescription = p.ShortDescription
-            });
+            IReadOnlyCollection<PartListViewModel> model = parts.Data
+                .Select(p => new PartListViewModel
+                        {
+                            Id = p.Id,
+                            Name = p.Name,
+                            PartTypeName = p.PartTypeName,
+                            ManufacturerId = p.ManufacturerId,
+                            ManufacturerName = p.ManufacturerName,
+                            ShortDescription = p.ShortDescription
+                        }).ToArray();
 
             return this.View(model);
         }
@@ -63,15 +65,15 @@
 
             var model = new PartDetailsViewModel
             {
-                Id = part.Id,
-                Name = part.Name,
-                PartTypeName = part.PartTypeName,
-                ManufacturerId = part.ManufacturerId,
-                ManufacturerName = part.ManufacturerName,
-                ShortDescription = part.ShortDescription,
-                Description = part.Description,
-                CreatedOn = part.CreatedOn,
-                Devices = part.Devices.Select(d => new DeviceReferenceViewModel
+                Id = part.Data.Id,
+                Name = part.Data.Name,
+                PartTypeName = part.Data.PartTypeName,
+                ManufacturerId = part.Data.ManufacturerId,
+                ManufacturerName = part.Data.ManufacturerName,
+                ShortDescription = part.Data.ShortDescription,
+                Description = part.Data.Description,
+                CreatedOn = part.Data.CreatedOn,
+                Devices = part.Data.Devices.Select(d => new DeviceReferenceViewModel
                 {
                     Id = d.Id,
                     Name = d.Name
@@ -92,12 +94,12 @@
         {
             var responseData = await this.partService.GetPartCreateDataAsync();
             
-            ViewBag.PartTypes = responseData.PartTypes.Select(pt => new PartTypeSelectViewModel
+            ViewBag.PartTypes = responseData.Data.PartTypes.Select(pt => new PartTypeSelectViewModel
                                                     {
                                                             Id = pt.Id,
                                                             Name = pt.Name
                                                     }).ToList();
-            ViewBag.Manufacturers = responseData.Manufacturers.Select(m => new ManufacturerSelectViewModel
+            ViewBag.Manufacturers = responseData.Data.Manufacturers.Select(m => new ManufacturerSelectViewModel
                                                     {
                                                             Id = m.Id,
                                                             Name     = m.Name

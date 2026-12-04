@@ -5,7 +5,8 @@
     using ElectroParts.Services.Core.Data.DeviceType.Request;
     using ElectroParts.Services.Core.Data.DeviceType.Response;
     using Microsoft.EntityFrameworkCore;
-    using ElectroParts.Data.Models;    
+    using ElectroParts.Data.Models;
+    using ElectroParts.Services.Core.Data.Common;
 
     public class DeviceTypeService : IDeviceTypeService
     {
@@ -16,9 +17,9 @@
             this.dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GetDeviceTypesResponseData>> GetAllAsync()
+        public async Task<ServiceResponse<IEnumerable<GetDeviceTypesResponseData>>> GetAllAsync()
         {
-            return await this.dbContext.DeviceTypes
+            var deviceTypes = await this.dbContext.DeviceTypes
                 .OrderBy(dt => dt.Id)
                 .Select(dt => new GetDeviceTypesResponseData
                 {
@@ -26,15 +27,21 @@
                     Name = dt.Name
                 })
                 .ToArrayAsync();
+
+            return new ServiceResponse<IEnumerable<GetDeviceTypesResponseData>>
+            {
+                Data = deviceTypes,
+                Status = ServiceResponseStatus.Success                
+            };
         }
 
-        public async Task<bool> AddAsync(AddDeviceTypeRequestData request)
-        {
+        public async Task<ServiceResponse> AddAsync(AddDeviceTypeRequestData request)
+        {           
             var name = request.Name.Trim();
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                return false;
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
 
             var exists = await this.dbContext.DeviceTypes
@@ -42,7 +49,7 @@
 
             if (exists)
             {
-                return false;
+                return new ServiceResponse { Status = ServiceResponseStatus.DuplicateRecord};
             }
 
             var deviceType = new DeviceType
@@ -53,7 +60,7 @@
             await this.dbContext.DeviceTypes.AddAsync(deviceType);
             await this.dbContext.SaveChangesAsync();
 
-            return true;
+            return new ServiceResponse { Status = ServiceResponseStatus.Success };
         }
     }
 }

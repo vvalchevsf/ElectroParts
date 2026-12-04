@@ -6,6 +6,7 @@
     using ElectroParts.Services.Core.Data.Device.Response;
     using Microsoft.EntityFrameworkCore;
     using ElectroParts.Data.Models;
+    using ElectroParts.Services.Core.Data.Common;
 
 
     public class DeviceService : IDeviceService
@@ -17,56 +18,57 @@
             this.dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GetDevicesResponseData>> GetAllAsync(
+        public async Task<ServiceResponse<IEnumerable<GetDevicesResponseData>>> GetAllAsync(
             GetDevicesRequestData requestData)
-        {
+        {            
             if (requestData == null)
-            {
-                throw new ArgumentNullException(nameof(requestData));
+            {  
+                return new ServiceResponse<IEnumerable<GetDevicesResponseData>> { Status = ServiceResponseStatus.InvalidInput};
             }
 
             if (requestData.SkipEntries < 0)
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(requestData.SkipEntries));
+                return new ServiceResponse<IEnumerable<GetDevicesResponseData>> { Status = ServiceResponseStatus.InvalidInput};
             }
 
             if (requestData.TakeEntries <= 0)
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(requestData.TakeEntries));
+                return new ServiceResponse<IEnumerable<GetDevicesResponseData>> { Status = ServiceResponseStatus.InvalidInput};
             }
+            var data = await dbContext.Devices
+               .AsNoTracking()
+               .OrderBy(d => d.Id)
+               .Skip(requestData.SkipEntries)
+               .Take(requestData.TakeEntries)
+               .Select(d => new GetDevicesResponseData
+               {
+                   Id = d.Id,
+                   Name = d.Name,
+                   Model = d.Model,
+                   DeviceTypeName = d.DeviceType.Name,
+                   ManufacturerId = d.ManufacturerId,
+                   ManufacturerName = d.Manufacturer.Name
+               })
+               .ToArrayAsync();
 
-            return await dbContext.Devices
-                .OrderBy(d => d.Id)
-                .Skip(requestData.SkipEntries)
-                .Take(requestData.TakeEntries)
-                .Select(d => new GetDevicesResponseData
-                {
-                    Id = d.Id,
-                    Name = d.Name,
-                    Model = d.Model,
-                    DeviceTypeName = d.DeviceType.Name,
-                    ManufacturerId = d.ManufacturerId,
-                    ManufacturerName = d.Manufacturer.Name
-                })
-                .ToArrayAsync();
+            return new ServiceResponse<IEnumerable<GetDevicesResponseData>> { Status = ServiceResponseStatus.Success, Data = data };
         }
 
-        public async Task<GetDeviceDetailsResponseData?> GetDetailsAsync(
+        public async Task<ServiceResponse<GetDeviceDetailsResponseData?>> GetDetailsAsync(
             GetDeviceDetailsRequestData requestData)
         {
-            if (requestData == null)
-            {
-                throw new ArgumentNullException(nameof(requestData));
+           if (requestData == null)
+            {                
+                return new ServiceResponse<GetDeviceDetailsResponseData?> { Status =ServiceResponseStatus.InvalidInput  };
             }
 
             if (requestData.Id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(requestData.Id));
+                return new ServiceResponse<GetDeviceDetailsResponseData?> { Status = ServiceResponseStatus.InvalidInput };
             }
 
-            return await dbContext.Devices
+            var deviceDetails = await dbContext.Devices
+                .AsNoTracking()
                 .Where(d => d.Id == requestData.Id)
                 .Select(d => new GetDeviceDetailsResponseData
                 {
@@ -89,14 +91,18 @@
                                 .ToArray()
                 })
                 .FirstOrDefaultAsync();
+           
+
+            return new ServiceResponse<GetDeviceDetailsResponseData?> { Status = ServiceResponseStatus.Success, Data = deviceDetails };
         }
 
 
-        public async Task AddAsync(AddDeviceRequestData requestData, string? userId)
+        public async Task<ServiceResponse> AddAsync(AddDeviceRequestData requestData, string? userId)
         {
+          
             if (requestData == null)
             {
-                throw new ArgumentNullException(nameof(requestData));
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
            
             var device = new Device             
@@ -112,19 +118,25 @@
 
             await this.dbContext.Devices.AddAsync(device);
             await this.dbContext.SaveChangesAsync();
+            return new ServiceResponse { Status = ServiceResponseStatus.Success };
         }
 
-        public async Task<bool> UpdateAsync( int id,
+        public async Task<ServiceResponse> UpdateAsync( int id,
                                             UpdateDeviceRequestData requestData)
         {
+            var serviceStatusResponseModel = new ServiceResponse()
+            { Status = ServiceResponseStatus.Success };
+
             if (requestData == null)
             {
-                throw new ArgumentNullException(nameof(requestData));
-            }
+                serviceStatusResponseModel.Status = ServiceResponseStatus.InvalidInput;
+                return serviceStatusResponseModel;
+                        }
 
             if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(id));
+                serviceStatusResponseModel.Status = ServiceResponseStatus.InvalidInput;
+                return serviceStatusResponseModel;
             }
 
             var device = await this.dbContext.Devices
@@ -132,7 +144,8 @@
 
             if (device == null)
             {
-                return false;
+                serviceStatusResponseModel.Status = ServiceResponseStatus.NotFound;
+                return serviceStatusResponseModel;
             }
 
             device.Name = requestData.Name;
@@ -143,14 +156,14 @@
 
             await this.dbContext.SaveChangesAsync();
 
-            return true;
+            return serviceStatusResponseModel;
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<ServiceResponse> DeleteAsync(int id)
         {
             if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(id));
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
 
             var device = await this.dbContext.Devices
@@ -158,26 +171,26 @@
 
             if (device == null)
             {
-                return false;
+                return new ServiceResponse { Status = ServiceResponseStatus.NotFound };
             }
 
             this.dbContext.Devices.Remove(device);
 
             await this.dbContext.SaveChangesAsync();
 
-            return true;
+            return new ServiceResponse { Status = ServiceResponseStatus.Success };
         }
 
-        public async Task<bool> AddPartAsync(int deviceId, int partId)
+        public async Task<ServiceResponse> AddPartAsync(int deviceId, int partId)
         {
             if (deviceId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(deviceId));
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
 
             if (partId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(partId));
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
 
             var deviceExists = await this.dbContext.Devices
@@ -188,7 +201,7 @@
 
             if (!deviceExists || !partExists)
             {
-                return false;
+                return new ServiceResponse { Status = ServiceResponseStatus.NotFound };
             }
 
             var linkExists = await this.dbContext.DeviceParts
@@ -196,7 +209,7 @@
 
             if (linkExists)
             {
-                return true;
+                return new ServiceResponse { Status = ServiceResponseStatus.DuplicateRecord };
             }
 
             await this.dbContext.DeviceParts.AddAsync(
@@ -208,20 +221,21 @@
 
             await this.dbContext.SaveChangesAsync();
 
-            return true;
+            return new ServiceResponse { Status = ServiceResponseStatus.Success };
         }
 
-        public async Task<bool> RemovePartAsync(int deviceId, int partId)
+        public async Task<ServiceResponse> RemovePartAsync(int deviceId, int partId)
         {
             if (deviceId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(deviceId));
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
 
             if (partId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(partId));
+                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
             }
+            
 
             var link = await this.dbContext.DeviceParts
                 .FirstOrDefaultAsync(
@@ -229,14 +243,14 @@
 
             if (link == null)
             {
-                return false;
+                return new ServiceResponse { Status = ServiceResponseStatus.NotFound };
             }
 
             this.dbContext.DeviceParts.Remove(link);
 
             await this.dbContext.SaveChangesAsync();
 
-            return true;
+            return new ServiceResponse { Status = ServiceResponseStatus.Success };
         }
     }
 }

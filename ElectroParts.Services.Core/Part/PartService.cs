@@ -6,6 +6,7 @@
     using ElectroParts.Services.Core.Data.Part.Response;
     using ElectroParts.Services.Core.Data.Device.Response;
     using Microsoft.EntityFrameworkCore;
+    using ElectroParts.Services.Core.Data.Common;
 
     public class PartService : IPartService
     {
@@ -16,25 +17,36 @@
             this.dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GetPartsResponseData>> GetAllAsync(
+        public async Task<ServiceResponse<IEnumerable<GetPartsResponseData>>> GetAllAsync(
             GetPartsRequestData requestData)
-        {
+        {        
+
             if (requestData == null)
             {
-                throw new ArgumentNullException(nameof(requestData));
+                return new ServiceResponse<IEnumerable<GetPartsResponseData>>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
             if (requestData.SkipEntries < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(requestData.SkipEntries));
+                return new ServiceResponse<IEnumerable<GetPartsResponseData>>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
             if (requestData.TakeEntries <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(requestData.TakeEntries));
+                return new ServiceResponse<IEnumerable<GetPartsResponseData>>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
-            return await this.dbContext.Parts
+            var data = await this.dbContext.Parts
+                .AsNoTracking()
                 .OrderBy(p => p.Id)
                 .Skip(requestData.SkipEntries)
                 .Take(requestData.TakeEntries)
@@ -48,34 +60,50 @@
                     ShortDescription = p.ShortDescription
                 })
                 .ToArrayAsync();
+
+            return new ServiceResponse<IEnumerable<GetPartsResponseData>>
+            {
+                Status = ServiceResponseStatus.Success,
+                Data = data
+            };
         }
 
-        public async Task<GetPartDetailsResponseData?> GetDetailsAsync(
+        public async Task<ServiceResponse<GetPartDetailsResponseData?>> GetDetailsAsync(
             GetPartDetailsRequestData requestData)
-        {
+        {            
+
             if (requestData == null)
             {
-                throw new ArgumentNullException(nameof(requestData));
+                return new ServiceResponse<GetPartDetailsResponseData?>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
             if (requestData.Id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(requestData.Id));
+                return new ServiceResponse<GetPartDetailsResponseData?>
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
             }
 
-            return await this.dbContext.Parts
-                .Where(p => p.Id == requestData.Id)
-                .Select(p => new GetPartDetailsResponseData
-                {
-                    Id = p.Id,
-                    Name = p.Name,
-                    PartTypeName = p.PartType.Name,
-                    ManufacturerId = p.ManufacturerId,
-                    ManufacturerName = p.Manufacturer.Name,
-                    ShortDescription = p.ShortDescription,
-                    Description = p.Description,
-                    CreatedOn = p.CreatedOn,
-                    Devices = this.dbContext.DeviceParts
+            return new ServiceResponse<GetPartDetailsResponseData?>
+            {
+                Status = ServiceResponseStatus.Success,
+                Data = await this.dbContext.Parts
+                    .Where(p => p.Id == requestData.Id)
+                    .Select(p => new GetPartDetailsResponseData
+                    {
+                        Id = p.Id,
+                        Name = p.Name,
+                        PartTypeName = p.PartType.Name,
+                        ManufacturerId = p.ManufacturerId,
+                        ManufacturerName = p.Manufacturer.Name,
+                        ShortDescription = p.ShortDescription,
+                        Description = p.Description,
+                        CreatedOn = p.CreatedOn,
+                        Devices = this.dbContext.DeviceParts
                         .Where(dp => dp.PartId == p.Id)
                         .Select(dp => new DeviceReferenceResponseData
                         {
@@ -83,12 +111,13 @@
                             Name = dp.Device.Name
                         })
                         .ToArray()
-                })
-                .FirstOrDefaultAsync();
+                    })
+                .FirstOrDefaultAsync()
+            };
         }
 
-        public async Task<GetPartCreateDataResponseData> GetPartCreateDataAsync()
-        {
+        public async Task<ServiceResponse<GetPartCreateDataResponseData>> GetPartCreateDataAsync()
+        {            
             var responseData = new GetPartCreateDataResponseData
             {
                 Manufacturers = await this.dbContext.Manufacturers
@@ -109,14 +138,23 @@
                     .ToArrayAsync()
             };
 
-            return responseData;
+            return new ServiceResponse<GetPartCreateDataResponseData>
+            {
+                Status = ServiceResponseStatus.Success,
+                Data = responseData
+            };
         }
 
-        public async Task AddAsync(AddPartRequestData requestData)
+        public async Task<ServiceResponse> AddAsync(AddPartRequestData requestData)
         {
+           
             if (requestData == null)
             {
-                throw new ArgumentNullException(nameof(requestData));
+                return new ServiceResponse
+                {
+                    Status = ServiceResponseStatus.InvalidInput
+                };
+                
             }
 
             var part = new ElectroParts.Data.Models.Part
@@ -132,6 +170,10 @@
 
             await this.dbContext.Parts.AddAsync(part);
             await this.dbContext.SaveChangesAsync();
+            return new ServiceResponse
+                                    {
+                                        Status = ServiceResponseStatus.Success
+                                    };
         }
 
     }
