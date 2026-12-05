@@ -1,12 +1,13 @@
 ﻿namespace ElectroParts.Services.Core.Data.PartType.Request
 {
     using System.ComponentModel.DataAnnotations;
-    using ElectroParts.Common.Constants;
+    using static ElectroParts.Common.Constants.EntityValidation;
 
     public class AddPartTypeRequestData
     {
         [Required]
-        [StringLength(EntityValidation.PartType.NameMaxLength)]
+        [MinLength(PartType.NameMinLength)]
+        [MaxLength(PartType.NameMaxLength)]
         public string Name { get; set; } = null!;
     }
 }

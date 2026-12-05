@@ -17,5 +17,10 @@
             return await this.DbSet.AnyAsync(dt => dt.Name == name);
         }
 
+        public async Task<PartType?> GetByIdAsync(int id)
+        {
+            return await this.DbSet.FindAsync(id);
+        }
+        
     }
 }

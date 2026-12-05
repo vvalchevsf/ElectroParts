@@ -7,8 +7,8 @@
     public interface IPartTypeService
     {
         Task<ServiceResponse<IEnumerable<GetPartTypesResponseData>>> GetAllAsync();
-
         Task<ServiceResponse> AddAsync(AddPartTypeRequestData request);
+        Task<ServiceResponse> RemoveAsync(int id);
     }
 }
 

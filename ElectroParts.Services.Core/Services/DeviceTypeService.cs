@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Core.DeviceType
+﻿namespace ElectroParts.Services.Core.Services
 {
     using ElectroParts.Data.Repository.Contracts;
     using ElectroParts.Services.Core.Contracts;
@@ -20,19 +20,21 @@
 
         public async Task<ServiceResponse<IEnumerable<GetDeviceTypesResponseData>>> GetAllAsync()
         {
-            var deviceTypes = await this.deviceTypeRepository.AllAsNoTracking()
+            
+            var deviceTypes = await this.deviceTypeRepository.GetAllAsNoTracking()
                 .OrderBy(dt => dt.Id)
                 .Select(dt => new GetDeviceTypesResponseData
-                {
-                    Id = dt.Id,
-                    Name = dt.Name
-                })
+            {
+                Id = dt.Id,
+                Name = dt.Name
+            })
                 .ToArrayAsync();
 
             return new ServiceResponse<IEnumerable<GetDeviceTypesResponseData>>
             {
                 Data = deviceTypes,
                 Status = ServiceResponseStatus.Success                
+
             };
         }
 

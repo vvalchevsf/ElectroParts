@@ -2,15 +2,11 @@ namespace ElectroParts
 {
     using ElectroParts.Data.Context;
     using ElectroParts.Services.Core.Contracts;
-    using ElectroParts.Services.Core.Device;
-    using ElectroParts.Services.Core.DeviceType;
-    using ElectroParts.Services.Core.Manufacturer;
-    using ElectroParts.Services.Core.Part;
-    using ElectroParts.Services.Core.PartType;
     using ElectroParts.Data.Repository;
     using ElectroParts.Data.Repository.Contracts;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
+    using ElectroParts.Services.Core.Services;
 
     public class Program
     {

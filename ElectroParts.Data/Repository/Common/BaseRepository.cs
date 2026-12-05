@@ -22,12 +22,12 @@
 
         //->IRepository<TEntity> implementation->
 
-        public IQueryable<TEntity> All()
+        public IQueryable<TEntity> GetAll()
         {
             return this.DbSet.AsQueryable();
         }
 
-        public IQueryable<TEntity> AllAsNoTracking()
+        public IQueryable<TEntity> GetAllAsNoTracking()
         {  
             return this.DbSet.AsNoTracking().AsQueryable();
         }
@@ -85,6 +85,11 @@
         public void UpdateRange(IEnumerable<TEntity> entityCollection)
         {
             DbSet.UpdateRange(entityCollection);
-        }        
+        }
+
+        public async Task<int> CountAsync()
+        {
+            return await this.DbSet.CountAsync();
+        }
     }
 }

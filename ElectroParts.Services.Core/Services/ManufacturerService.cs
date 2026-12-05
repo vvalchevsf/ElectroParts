@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Core.Manufacturer
+﻿namespace ElectroParts.Services.Core.Services
 {
     using ElectroParts.Data.Context;
     using ElectroParts.Data.Models;

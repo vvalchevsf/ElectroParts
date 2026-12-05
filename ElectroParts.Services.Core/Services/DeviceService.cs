@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Core.Device
+﻿namespace ElectroParts.Services.Core.Services
 {
     using ElectroParts.Data.Context;
     using ElectroParts.Services.Core.Contracts;
@@ -213,7 +213,7 @@
             }
 
             await this.dbContext.DeviceParts.AddAsync(
-                new ElectroParts.Data.Models.DevicePart
+                new DevicePart
                 {
                     DeviceId = deviceId,
                     PartId = partId

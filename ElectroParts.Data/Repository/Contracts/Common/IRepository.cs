@@ -3,8 +3,8 @@
     public interface IRepository<TEntity>
         where TEntity : class
     {
-        IQueryable<TEntity> All();
-        IQueryable<TEntity> AllAsNoTracking();
+        IQueryable<TEntity> GetAll();
+        IQueryable<TEntity> GetAllAsNoTracking();
         void Add(TEntity entity);
         Task AddAsync(TEntity entity);
 
@@ -26,5 +26,7 @@
 
         int SaveChanges();
         Task<int> SaveChangesAsync();
+
+        Task<int> CountAsync();//Returns the total number of entities in the repository asynchronously.
     }
 }

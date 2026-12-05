@@ -4,5 +4,6 @@
     using ElectroParts.Data.Models;
     public interface IPartRepository : IRepository<Part>
     {
+        Task<bool> AnyTypeAsync(int typeId);
     }
 }
