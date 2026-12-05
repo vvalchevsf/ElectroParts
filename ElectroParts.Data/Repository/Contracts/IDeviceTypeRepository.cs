@@ -5,5 +5,6 @@
     public interface IDeviceTypeRepository : IRepository<DeviceType>
     {
         Task<bool> AnyAsync(string name);
+        Task<DeviceType?> GetByIdAsync(int id);
     }    
 }

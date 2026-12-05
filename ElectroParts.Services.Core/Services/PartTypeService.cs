@@ -18,12 +18,13 @@
         private readonly IPartTypeRepository partTypeRepository;
         private readonly IPartRepository partRepository;
         private readonly ILogger<PartTypeService> logger;
+        
         public PartTypeService(IPartTypeRepository partTypeRepository, IPartRepository partRepository, ILogger<PartTypeService> logger)
         {
             this.partTypeRepository = partTypeRepository;
             this.partRepository = partRepository;
             this.logger = logger;
-        }
+        }//End of constructor
 
         public async Task<ServiceResponse<IEnumerable<GetPartTypesResponseData>>> GetAllAsync()
         {
@@ -39,16 +40,15 @@
                     .ToArrayAsync();
                 return CreateResponse<IEnumerable<GetPartTypesResponseData>>
                     (ServiceResponseStatus.Success,partTypes);
-             }
+            }//End of try block
             catch (Exception ex)
             {
-                //logger.LogError(ex, "An error occurred while retrieving part types.");
+                logger.LogError(ex, "An error occurred while retrieving part types.");
                 return CreateResponse<IEnumerable<GetPartTypesResponseData>>
                     (ServiceResponseStatus.GeneralError, null, "An error occurred while retrieving part types.");
-               
-            }
-        }//End of GetAllAsync method
 
+            }//End of catch block
+        }//End of GetAllAsync method
 
         public async Task<ServiceResponse> AddAsync(AddPartTypeRequestData request)
         {
@@ -58,8 +58,7 @@
                 return CreateResponse(
                     ServiceResponseStatus.ValidationError, validationResults);
             }
-            
-            
+                        
             try
             {
                 if (await this.partTypeRepository.CountAsync() >= MaxAvailablePartTypes)
@@ -67,12 +66,14 @@
                     return CreateResponse(
                         ServiceResponseStatus.InvalidOperation, $"Cannot add more than {MaxAvailablePartTypes} part types.");
                 }
+
                 var name = request.Name.Trim();
                 if (await this.partTypeRepository.AnyAsync(name))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "A part type with the same name already exists.");
                 }
+
                 var partType = new PartType
                 {
                     Name = name
@@ -82,49 +83,15 @@
                 await this.partTypeRepository.SaveChangesAsync();
 
                 return CreateResponse(ServiceResponseStatus.Success);
-            }
+            }//End of try block
             catch (Exception ex)
             {
                 logger.LogError(ex, "An error occurred while adding a new part type.");
                 return CreateResponse(
-                    ServiceResponseStatus.GeneralError, "An error occurred while adding a new part type.");             
-            }
+                    ServiceResponseStatus.GeneralError, "An error occurred while adding a new part type.");
+            }//End of catch block
         }//End of AddAsync method
-
-        public async Task<ServiceResponse> RemoveAsync(int id)
-        {
-            if (id <= 0)
-            {
-                return CreateResponse(
-                    ServiceResponseStatus.InvalidInput, "Invalid part type ID.");
-            }
-
-            try
-            {
-                PartType? partType = await this.partTypeRepository.GetByIdAsync(id);
-                if (partType == null)
-                {
-                    return CreateResponse(
-                        ServiceResponseStatus.NotFound, "Part type not found.");
-                }
-                
-                if(await this.partRepository.AnyTypeAsync(id))
-                {
-                    return CreateResponse(
-                        ServiceResponseStatus.Conflict, "Cannot delete part type because it is associated with existing parts.");
-                }
-
-                this.partTypeRepository.Remove(partType);
-                await this.partTypeRepository.SaveChangesAsync();
-                return CreateResponse(ServiceResponseStatus.Success);
-            }//End of try block
-            catch (Exception ex)
-            {  
-                logger.LogError(ex, "An error occurred while removing a part type.");
-                return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while removing a part type.");
-            }            
-        }//End of RemoveAsync method
-
+               
         public async Task<ServiceResponse> UpdateAsync(UpdatePartTypeRequestData request)
         {
             ICollection<ValidationResult> validationResults = new List<ValidationResult>();
@@ -144,32 +111,70 @@
             {    
                 var name = request.Name.Trim();
                 PartType? partType = await this.partTypeRepository.GetByIdAsync(request.Id);
+               
                 if (partType == null)
                 {
                     return CreateResponse(
                         ServiceResponseStatus.NotFound, "Part type not found.");
                 }
-                if (name.Equals(partType.Name))
+
+                if (name.Equals(partType.Name))//No changes needed, return success
                 {
                     return CreateResponse(ServiceResponseStatus.Success);
                 }
-                if(await this.partTypeRepository.AnyAsync(name))
+
+                if (!name.Equals(partType.Name, StringComparison.OrdinalIgnoreCase) 
+                     && await this.partTypeRepository.AnyAsync(name))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "A part type with the same name already exists.");
                 }
+
                 partType.Name = name;
                 this.partTypeRepository.Update(partType);
                 await this.partTypeRepository.SaveChangesAsync();
                 return CreateResponse(ServiceResponseStatus.Success);
-            }
+            }//End of try block
             catch (Exception ex)
             {
                 logger.LogError(ex, "An error occurred while updating a part type.");
                 return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while updating a part type.");
-            }
+            }//End of catch block
         }//End of UpdateAsync method
-                
+
+        public async Task<ServiceResponse> RemoveAsync(int id)
+        {
+            if (id <= 0)
+            {
+                return CreateResponse(
+                    ServiceResponseStatus.InvalidInput, "Invalid part type ID.");
+            }
+
+            try
+            {
+                PartType? partType = await this.partTypeRepository.GetByIdAsync(id);
+                if (partType == null)
+                {
+                    return CreateResponse(
+                        ServiceResponseStatus.NotFound, "Part type not found.");
+                }
+
+                if (await this.partRepository.AnyTypeAsync(id))
+                {
+                    return CreateResponse(
+                        ServiceResponseStatus.Conflict, "Cannot delete part type because it is associated with existing parts.");
+                }
+
+                this.partTypeRepository.Remove(partType);
+                await this.partTypeRepository.SaveChangesAsync();
+                return CreateResponse(ServiceResponseStatus.Success);
+            }//End of try block
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "An error occurred while removing a part type.");
+                return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while removing a part type.");
+            }//End of catch block
+        }//End of RemoveAsync method
     }
 }
 

@@ -14,7 +14,12 @@
 
         public async Task<bool> AnyAsync(string name)
         {
-            return await this.DbSet.AnyAsync(dt => dt.Name == name);
+            return await this.DbSet.AnyAsync(dt => dt.Name.ToLower() == name.ToLower());
+        }
+
+        public async Task<DeviceType?> GetByIdAsync(int id)
+        {
+            return await this.DbSet.FindAsync(id);
         }
 
     }
