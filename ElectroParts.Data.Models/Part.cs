@@ -34,5 +34,9 @@
         public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
 
         public string? CreatedByUserId { get; set; }
+
+        public virtual ICollection<DevicePart> DeviceParts { get; set; }
+                = new HashSet<DevicePart>();
+
     }
 }

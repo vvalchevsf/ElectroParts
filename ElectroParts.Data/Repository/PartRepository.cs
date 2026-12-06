@@ -21,7 +21,7 @@
         public async Task<bool> AnyManufacturerAddedByIdAsync(int manufacturerId)
         {
             return await this.DbSet.AnyAsync(d => d.Manufacturer.Id == manufacturerId);
-        }
+        }       
 
     }
 }

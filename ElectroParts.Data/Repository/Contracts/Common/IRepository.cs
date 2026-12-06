@@ -1,4 +1,6 @@
-﻿namespace ElectroParts.Data.Repository.Contracts.Common
+﻿using System.Linq.Expressions;
+
+namespace ElectroParts.Data.Repository.Contracts.Common
 {
     public interface IRepository<TEntity>
         where TEntity : class
@@ -28,6 +30,7 @@
         Task<int> SaveChangesAsync();
 
         Task<int> CountAsync();//Returns the total number of entities in the repository asynchronously.
-        Task<TEntity?> GetByIdAsync(int PartTypeId);//
+        Task<TEntity?> GetByIdAsync(int id);
+        Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate);
     }
 }

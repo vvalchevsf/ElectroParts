@@ -87,7 +87,7 @@
                     })
                     .ToArrayAsync();                
                 return CreateResponse<IEnumerable<GetManufacturersResponseData>>(ServiceResponseStatus.Success, responseData);
-            }
+            }//End of try block
             catch (Exception ex)
             {
                 this.logger.LogError(ex, "An error occurred while retrieving manufacturers.");
@@ -128,7 +128,7 @@
 
                 return CreateResponse(ServiceResponseStatus.Success);
 
-            }
+            }//End of try block
             catch (Exception ex)
             {
                 this.logger.LogError(ex, "An error occurred while adding a new manufacturer.");
@@ -233,13 +233,12 @@
             {
                 int count = await manufacturerRepository.CountAsync();
                 return CreateResponse<int>(ServiceResponseStatus.Success, count);
-            }
+            }//End of try block
             catch (Exception ex) 
             {
                 this.logger.LogError(ex, "An error occurred while removing a part type.");
                 return CreateResponse<int>(ServiceResponseStatus.GeneralError,default, "Възникна грешка при изтриването на производителя.");
-            }
-
-        }
+            }//End of catch block
+        }//End of GetEntriesCountAsync method
     } 
 }

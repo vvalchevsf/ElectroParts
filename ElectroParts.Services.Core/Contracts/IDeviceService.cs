@@ -4,18 +4,16 @@
     using ElectroParts.Services.Core.Data.Device.Response;
     using ElectroParts.Services.Core.Data.Common;
 
-    public interface IDeviceService
+    public interface IDeviceService: IBaseService
     {
-        Task<ServiceResponse<IEnumerable<GetDevicesResponseData>>> GetAllAsync(
-              GetDevicesRequestData requestData);
-        Task<ServiceResponse<GetDeviceDetailsResponseData?>> GetDetailsAsync(
-             GetDeviceDetailsRequestData requestData);
+        Task<ServiceResponse<IEnumerable<GetDevicesResponseData>>> GetAllByPageAsync(GetDevicesRequestData requestData);
+        Task<ServiceResponse<GetDeviceDetailsResponseData?>> GetDetailsAsync( int deviceId);
 
-        Task <ServiceResponse> AddAsync(AddDeviceRequestData requestData, string? userId);
+        Task <ServiceResponse> AddAsync(AddDeviceRequestData requestData, string userId);
 
-        Task<ServiceResponse> UpdateAsync(int id, UpdateDeviceRequestData requestData);
+        Task<ServiceResponse> UpdateAsync(UpdateDeviceRequestData requestData);
 
-        Task<ServiceResponse> DeleteAsync(int id);
+        Task<ServiceResponse> RemoveAsync(int id);
 
         Task<ServiceResponse> AddPartAsync(int deviceId, int partId);
 

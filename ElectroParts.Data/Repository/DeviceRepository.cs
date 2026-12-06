@@ -27,5 +27,8 @@
         {
             return await this.DbSet.AnyAsync(d => d.Id == deviceId);
         }
+                
+
+
     }
 }

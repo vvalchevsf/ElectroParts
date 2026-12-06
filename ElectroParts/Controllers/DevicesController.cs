@@ -34,11 +34,10 @@
         {
             var requestData = new GetDevicesRequestData
             {
-                SkipEntries = ApplicationConstants.DefaultSkipEntries,
-                TakeEntries = ApplicationConstants.DefaultTakeEntries
+                
             };
 
-            var devices = await deviceService.GetAllAsync(requestData);
+            var devices = await deviceService.GetAllByPageAsync(requestData);
 
             var model = devices.Data.Select(d => new DeviceListViewModel
             {
@@ -102,11 +101,8 @@
         [Authorize]
         public async Task<IActionResult> Edit(int id)
         {
-            var device = await this.deviceService.GetDetailsAsync(
-                new GetDeviceDetailsRequestData
-                {
-                    Id = id
-                });
+            var device = await this.deviceService.GetDetailsAsync(id);
+                
 
             if (device == null)
             {
@@ -149,7 +145,7 @@
                 Description = requestViewData.Description
             };
 
-            var updated = await this.deviceService.UpdateAsync(id, requestData);
+            var updated = await this.deviceService.UpdateAsync(requestData);
 
             if (updated.Status != ServiceResponseStatus.Success)
             {
@@ -163,7 +159,7 @@
         public async Task<IActionResult> Delete(int id)
         {
             var device = await this.deviceService.GetDetailsAsync(
-                new GetDeviceDetailsRequestData { Id = id });
+                id);
 
             if (device == null)
             {
@@ -192,7 +188,7 @@
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var deleted = await this.deviceService.DeleteAsync(id);
+            var deleted = await this.deviceService.RemoveAsync(id);
 
             if (deleted.Status != ServiceResponseStatus.Success)
             {
@@ -206,7 +202,7 @@
         public async Task<IActionResult> AddPart(int id)
         {
             var device = await this.deviceService.GetDetailsAsync(
-                new GetDeviceDetailsRequestData { Id = id });
+               id );
 
             if (device == null)
             {
@@ -273,10 +269,8 @@
         [Authorize]
         public async Task<IActionResult> Details(int id)
         {
-            var requestData = new GetDeviceDetailsRequestData
-            {
-                Id = id
-            };
+            var requestData = id;
+            
 
             var device = await deviceService.GetDetailsAsync(requestData);
 

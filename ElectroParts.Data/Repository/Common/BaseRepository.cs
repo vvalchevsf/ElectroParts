@@ -1,8 +1,10 @@
 ﻿namespace ElectroParts.Data.Repository.Common
 {
+    using ElectroParts.Data.Context;
     using ElectroParts.Data.Repository.Contracts.Common;
     using Microsoft.EntityFrameworkCore;
-    using ElectroParts.Data.Context;
+    using System.Linq.Expressions;
+
     public abstract class BaseRepository<TEntity> : IRepository<TEntity>, IDisposable
         where TEntity : class
     {
@@ -92,9 +94,14 @@
         {
             return await this.DbSet.CountAsync();
         }
-        public async Task<TEntity?> GetByIdAsync(int PartTypeId)
+        public async Task<TEntity?> GetByIdAsync(int id)
         {
-            return await this.DbSet.FindAsync(PartTypeId);
+            return await this.DbSet.FindAsync(id);
+        }
+
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate)
+        {
+            return await this.DbSet.AnyAsync(predicate);
         }
     }
 }
