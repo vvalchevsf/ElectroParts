@@ -2,14 +2,10 @@
 {
     using static ElectroParts.Common.Constants.EntityValidation;
     using System.ComponentModel.DataAnnotations;
-    public class UpdatePartTypeRequestData
+    public class UpdatePartTypeRequestData:AddPartTypeRequestData
     {
-        [Range(1, int.MaxValue)]
+        [Range(1, int.MaxValue, ErrorMessage = "Идентификаторът трябва да бъде положително число.")]
         public int Id { get; set; }
-
-        [Required]
-        [MinLength(PartType.NameMinLength)]
-        [MaxLength(PartType.NameMaxLength)]
-        public string Name { get; set; } = null!;
+                
     }
 }

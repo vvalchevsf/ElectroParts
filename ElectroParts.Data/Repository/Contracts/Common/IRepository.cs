@@ -28,5 +28,6 @@
         Task<int> SaveChangesAsync();
 
         Task<int> CountAsync();//Returns the total number of entities in the repository asynchronously.
+        Task<TEntity?> GetByIdAsync(int PartTypeId);//
     }
 }

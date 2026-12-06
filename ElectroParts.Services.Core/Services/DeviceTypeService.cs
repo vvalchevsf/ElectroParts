@@ -43,9 +43,9 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while retrieving device types.");
+                this.logger.LogError(ex, "An error occurred while retrieving device types.");
                 return CreateResponse<IEnumerable<GetDeviceTypesResponseData>>
-                    (ServiceResponseStatus.GeneralError, null, "An error occurred while retrieving device types.");
+                    (ServiceResponseStatus.GeneralError, null, "Възникна грешка при извличането на типовете устройства.");
 
             }//End of catch block
         }//End of GetAllAsync method
@@ -64,14 +64,14 @@
                 if (await this.deviceTypeRepository.CountAsync() >= MaxAvailableDeviceTypes)
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.InvalidOperation, $"Cannot add more than {MaxAvailableDeviceTypes} device types.");
+                        ServiceResponseStatus.InvalidOperation, $"Не могат да се добавят повече от {MaxAvailableDeviceTypes} типа устройства.");
                 }
 
                 var name = request.Name.Trim();
-                if (await this.deviceTypeRepository.AnyAsync(name))
+                if (await this.deviceTypeRepository.AnyDeviceTypeByNameAsync(name))
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.DuplicateRecord, "A device type with the same name already exists.");
+                        ServiceResponseStatus.DuplicateRecord, "Вече съществува тип устройство със същото име.");
                 }
 
                 var deviceType = new DeviceType
@@ -86,9 +86,9 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while adding a new device type.");
+                this.logger.LogError(ex, "An error occurred while adding a new device type.");
                 return CreateResponse(
-                    ServiceResponseStatus.GeneralError, "An error occurred while adding a new device type.");
+                    ServiceResponseStatus.GeneralError, "Възникна грешка при добавянето на нов тип устройство.");
             }//End of catch block
         }//End of AddAsync method
 
@@ -104,7 +104,7 @@
             if (request.Id <= 0)
             {
                 return CreateResponse(
-                    ServiceResponseStatus.InvalidInput, "Invalid device type ID.");
+                    ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип устройство.");
             }
 
             try
@@ -115,7 +115,7 @@
                 if (deviceType == null)
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.NotFound, "Device type not found.");
+                        ServiceResponseStatus.NotFound, "Типът устройство не е намерен.");
                 }
 
                 if (name.Equals(deviceType.Name))//No changes needed, return success
@@ -124,10 +124,10 @@
                 } 
                 
                 if (!name.Equals(deviceType.Name, StringComparison.OrdinalIgnoreCase) 
-                    && await this.deviceTypeRepository.AnyAsync(name))
+                    && await this.deviceTypeRepository.AnyDeviceTypeByNameAsync(name))
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.DuplicateRecord, "A device type with the same name already exists.");
+                        ServiceResponseStatus.DuplicateRecord, "Вече съществува тип устройство със същото име.");
                 }  
                 
                 deviceType.Name = name;
@@ -137,8 +137,8 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while updating a device type.");
-                return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while updating a device type.");
+                this.logger.LogError(ex, "An error occurred while updating a device type.");
+                return CreateResponse(ServiceResponseStatus.GeneralError, "Възникна грешка при актуализирането на типa устройство.");
             }//End of catch block
         }//End of UpdateAsync method
 
@@ -147,7 +147,7 @@
             if (id <= 0)
             {
                 return CreateResponse(
-                    ServiceResponseStatus.InvalidInput, "Invalid device type ID.");
+                    ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип устройство.");
             }
 
             try
@@ -156,13 +156,13 @@
                 if (deviceType == null)
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.NotFound, "Device type not found.");
+                        ServiceResponseStatus.NotFound, "Типът устройство не е намерен.");
                 }
 
-                if (await this.deviceRepository.AnyTypeAsync(id))
+                if (await this.deviceRepository.AnyDeviceTypeAddedByIdAsync(id))
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.Conflict, "Cannot delete device type because it is associated with existing devices.");
+                        ServiceResponseStatus.Conflict, "Типът устройство не може да бъде изтрит, тъй като е свързан със съществуващи устройства.");
                 }
 
                 this.deviceTypeRepository.Remove(deviceType);
@@ -171,8 +171,8 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while removing a device type.");
-                return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while removing a device type.");
+                this.logger.LogError(ex, "An error occurred while removing a device type.");
+                return CreateResponse(ServiceResponseStatus.GeneralError, "Възникна грешка при изтриването на типа устройства.");
             }//End of catch block
         }//End of RemoveAsync method
     }

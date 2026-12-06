@@ -12,15 +12,11 @@
             : base(dbContext)
         {
         }
-        public async Task<bool> AnyAsync(string name)
+        public async Task<bool> AnyPartTypeByNameAsync(string name)
         {
             return await this.DbSet.AnyAsync(dt => dt.Name.ToLower() == name.ToLower());
         }
-
-        public async Task<PartType?> GetByIdAsync(int id)
-        {
-            return await this.DbSet.FindAsync(id);
-        }
+                
         
     }
 }

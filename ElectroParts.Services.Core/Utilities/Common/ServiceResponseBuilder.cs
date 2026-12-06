@@ -32,5 +32,15 @@
                 Data = data
             };            
         }
+
+        public static ServiceResponse<T> CreateResponse<T>(ServiceResponseStatus status, T? data, ICollection<ValidationResult> validationResults)
+        {
+            return new ServiceResponse<T>
+            {
+                Status = status,
+                ErrorsMessage = string.Join(" ", validationResults.Select(v => v.ErrorMessage).Where(em => !string.IsNullOrWhiteSpace(em))),
+                Data = data
+            };
+        }
     }
 }

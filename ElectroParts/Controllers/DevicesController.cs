@@ -63,13 +63,8 @@
 
         private async Task LoadCreateViewDataAsync()
         {
-            var manufacturers = await this.manufacturerService.GetAllAsync(
-                new GetManufacturersRequestData
-                {
-                    SkipEntries = 0,
-                    TakeEntries = 1000
-                });
-
+            var manufacturers = await this.manufacturerService.GetAllAsync();
+               
             var deviceTypes = await this.deviceTypeService.GetAllAsync();
 
             ViewBag.Manufacturers = manufacturers;

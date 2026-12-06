@@ -22,11 +22,10 @@
         {
             var requestData = new GetManufacturersRequestData
             {
-                SkipEntries = ApplicationConstants.DefaultSkipEntries,
-                TakeEntries = ApplicationConstants.DefaultTakeEntries
+               
             };
 
-            IReadOnlyCollection<ManufacturersGetAllViewModel> manufacturers = (await manufacturerService.GetAllAsync(requestData)).Data
+            IReadOnlyCollection<ManufacturersGetAllViewModel> manufacturers = (await manufacturerService.GetAllAsync()).Data
                                 .Select(m => new ManufacturersGetAllViewModel
                                 {
                                     Name = m.Name,

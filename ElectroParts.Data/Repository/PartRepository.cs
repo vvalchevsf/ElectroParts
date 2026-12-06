@@ -13,10 +13,15 @@
         {
         }
 
-        public async Task<bool> AnyTypeAsync(int typeId)
+        public async Task<bool> AnyPartTypeAddedByIdAsync(int typeId)
         {
             return await this.DbSet.AnyAsync(dt => dt.PartType.Id == typeId);
         }
-                
+
+        public async Task<bool> AnyManufacturerAddedByIdAsync(int manufacturerId)
+        {
+            return await this.DbSet.AnyAsync(d => d.Manufacturer.Id == manufacturerId);
+        }
+
     }
 }

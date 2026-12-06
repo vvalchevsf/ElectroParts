@@ -87,9 +87,14 @@
             DbSet.UpdateRange(entityCollection);
         }
 
+        //NEW Ads
         public async Task<int> CountAsync()
         {
             return await this.DbSet.CountAsync();
+        }
+        public async Task<TEntity?> GetByIdAsync(int PartTypeId)
+        {
+            return await this.DbSet.FindAsync(PartTypeId);
         }
     }
 }

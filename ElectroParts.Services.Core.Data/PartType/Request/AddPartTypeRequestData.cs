@@ -6,8 +6,8 @@
     public class AddPartTypeRequestData
     {
         [Required]
-        [MinLength(PartType.NameMinLength)]
-        [MaxLength(PartType.NameMaxLength)]
+        [MinLength(PartType.NameMinLength,ErrorMessage = "Името трябва да бъде поне {1} символа.")]
+        [MaxLength(PartType.NameMaxLength, ErrorMessage = "Името не може да надвишава {1} символа.")]
         public string Name { get; set; } = null!;
     }
 }

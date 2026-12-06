@@ -6,25 +6,24 @@
     public class AddDeviceRequestData
     {
         [Required(ErrorMessage = "Името е задължително.")]
-        [StringLength(
-            EntityValidation.Device.NameMaxLength,
-            MinimumLength = 2,
-            ErrorMessage = "Името трябва да бъде между {2} и {1} символа.")]
+        [MinLength(EntityValidation.Device.NameMinLength, ErrorMessage = "Името трябва да бъде поне {1} символа.")]
+        [MaxLength(EntityValidation.Device.NameMaxLength, ErrorMessage = "Името не може да надвишава {1} символа.")]
         public string Name { get; set; } = null!;
 
-        [StringLength(
-            EntityValidation.Device.ModelMaxLength,
-            ErrorMessage = "Моделът не може да надвишава {1} символа.")]
+
+        [MinLength(2, ErrorMessage = "Моделът трябва да бъде поне {1} символа.")]
+        [MaxLength(EntityValidation.Device.ModelMaxLength, ErrorMessage = "Моделът не може да надвишава {1} символа.")]
         public string? Model { get; set; }
 
         [Required(ErrorMessage = "Избери тип на устройството.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Избери валиден тип на устройството.")]
         public int DeviceTypeId { get; set; }
 
         [Required(ErrorMessage = "Избери производител.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Избери валиден производител.")]
         public int ManufacturerId { get; set; }
 
-        [StringLength(
-            EntityValidation.Device.DescriptionMaxLength,
+        [MaxLength(EntityValidation.Device.DescriptionMaxLength,
             ErrorMessage = "Описанието не може да надвишава {1} символа.")]
         public string? Description { get; set; }
     }

@@ -43,9 +43,9 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while retrieving part types.");
+                this.logger.LogError(ex, "An error occurred while retrieving part types.");
                 return CreateResponse<IEnumerable<GetPartTypesResponseData>>
-                    (ServiceResponseStatus.GeneralError, null, "An error occurred while retrieving part types.");
+                    (ServiceResponseStatus.GeneralError, null, "Възникна грешка при извличането на типове части.");
 
             }//End of catch block
         }//End of GetAllAsync method
@@ -64,14 +64,14 @@
                 if (await this.partTypeRepository.CountAsync() >= MaxAvailablePartTypes)
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.InvalidOperation, $"Cannot add more than {MaxAvailablePartTypes} part types.");
+                        ServiceResponseStatus.InvalidOperation, $"Не могат да се добавят повече от {MaxAvailablePartTypes} типа части.");
                 }
 
                 var name = request.Name.Trim();
-                if (await this.partTypeRepository.AnyAsync(name))
+                if (await this.partTypeRepository.AnyPartTypeByNameAsync(name))
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.DuplicateRecord, "A part type with the same name already exists.");
+                        ServiceResponseStatus.DuplicateRecord, "Вече съществува тип част със същото име.");
                 }
 
                 var partType = new PartType
@@ -86,9 +86,9 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while adding a new part type.");
+                this.logger.LogError(ex, "An error occurred while adding a new part type.");
                 return CreateResponse(
-                    ServiceResponseStatus.GeneralError, "An error occurred while adding a new part type.");
+                    ServiceResponseStatus.GeneralError, "Възникна грешка при добавянето на нов тип част.");
             }//End of catch block
         }//End of AddAsync method
                
@@ -104,7 +104,7 @@
             if (request.Id <= 0)
             {
                 return CreateResponse(
-                    ServiceResponseStatus.InvalidInput, "Invalid part type ID.");
+                    ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип част.");
             }
            
             try
@@ -115,7 +115,7 @@
                 if (partType == null)
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.NotFound, "Part type not found.");
+                        ServiceResponseStatus.NotFound, "Типът част не е намерен.");
                 }
 
                 if (name.Equals(partType.Name))//No changes needed, return success
@@ -124,10 +124,10 @@
                 }
 
                 if (!name.Equals(partType.Name, StringComparison.OrdinalIgnoreCase) 
-                     && await this.partTypeRepository.AnyAsync(name))
+                     && await this.partTypeRepository.AnyPartTypeByNameAsync(name))
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.DuplicateRecord, "A part type with the same name already exists.");
+                        ServiceResponseStatus.DuplicateRecord, "Вече съществува тип част със същото име.");
                 }
 
                 partType.Name = name;
@@ -137,8 +137,8 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while updating a part type.");
-                return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while updating a part type.");
+                this.logger.LogError(ex, "An error occurred while updating a part type.");
+                return CreateResponse(ServiceResponseStatus.GeneralError, "Възникна грешка при актуализирането на типа част.");
             }//End of catch block
         }//End of UpdateAsync method
 
@@ -147,7 +147,7 @@
             if (id <= 0)
             {
                 return CreateResponse(
-                    ServiceResponseStatus.InvalidInput, "Invalid part type ID.");
+                    ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип част.");
             }
 
             try
@@ -156,13 +156,13 @@
                 if (partType == null)
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.NotFound, "Part type not found.");
+                        ServiceResponseStatus.NotFound, "Типът част не е намерен.");
                 }
 
-                if (await this.partRepository.AnyTypeAsync(id))
+                if (await this.partRepository.AnyPartTypeAddedByIdAsync(id))
                 {
                     return CreateResponse(
-                        ServiceResponseStatus.Conflict, "Cannot delete part type because it is associated with existing parts.");
+                        ServiceResponseStatus.Conflict, "Не може да се изтрие типът част, защото е свързан със съществуващи части.");
                 }
 
                 this.partTypeRepository.Remove(partType);
@@ -171,8 +171,8 @@
             }//End of try block
             catch (Exception ex)
             {
-                logger.LogError(ex, "An error occurred while removing a part type.");
-                return CreateResponse(ServiceResponseStatus.GeneralError, "An error occurred while removing a part type.");
+                this.logger.LogError(ex, "An error occurred while removing a part type.");
+                return CreateResponse(ServiceResponseStatus.GeneralError, "Възникна грешка при изтриването на типа част.");
             }//End of catch block
         }//End of RemoveAsync method
     }

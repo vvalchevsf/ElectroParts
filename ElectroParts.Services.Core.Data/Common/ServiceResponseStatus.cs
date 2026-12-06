@@ -4,11 +4,12 @@
     {
         Success = 0,
         NotFound = 1 << 0,
-        InvalidInput = 1 << 1,
-        ValidationError = 1 << 2,
-        DuplicateRecord = 1 << 3,
-        Conflict = 1 << 4,
-        InvalidOperation = 1 << 5,
-        GeneralError = 1 << 6
+        NotEntries= 1 << 1,
+        InvalidInput = 1 << 2,
+        ValidationError = 1 << 3,
+        DuplicateRecord = 1 << 4,
+        Conflict = 1 << 5,
+        InvalidOperation = 1 << 6,
+        GeneralError = 1 << 7
     }
 }
