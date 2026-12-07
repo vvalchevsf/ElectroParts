@@ -1,12 +1,14 @@
 namespace ElectroParts
 {
     using ElectroParts.Data.Context;
-    using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Data.Repository;
     using ElectroParts.Data.Repository.Contracts;
+    using ElectroParts.Services.Core.Contracts;
+    using ElectroParts.Services.Core.Contracts.Common;
+    using ElectroParts.Services.Core.Services;
+    using ElectroParts.Services.Core.Services.Common;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
-    using ElectroParts.Services.Core.Services;
 
     public class Program
     {
@@ -27,6 +29,8 @@ namespace ElectroParts
             builder.Services.AddScoped<IManufacturerRepository, ManufacturerRepository>();
             builder.Services.AddScoped<IPartTypeRepository, PartTypeRepository>();
             builder.Services.AddScoped<IDeviceTypeRepository, DeviceTypeRepository>();
+            //--Common
+            builder.Services.AddScoped<IDevicePartOperations, DevicePartOperations>();
 
             var connectionString = builder.Configuration.GetConnectionString("ElectroPartsDbContext") ?? throw new InvalidOperationException("Connection string 'ElectroPartsDbContext' not found.");
             builder.Services.AddDbContext<ElectroPartsDbContext>(options =>

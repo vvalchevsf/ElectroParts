@@ -4,6 +4,5 @@
     using ElectroParts.Data.Models;
     public interface IPartTypeRepository : IRepository<PartType>
     {
-        Task<bool> AnyPartTypeByNameAsync(string name);        
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.Services
 {
-    using ElectroParts.Data.Models;
+    using ElectroParts.Data.Models;    
     using ElectroParts.Data.Repository.Contracts;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Common;
@@ -18,7 +18,7 @@
         private readonly IPartTypeRepository partTypeRepository;
         private readonly IPartRepository partRepository;
         private readonly ILogger<PartTypeService> logger;
-        
+
         public PartTypeService(IPartTypeRepository partTypeRepository, IPartRepository partRepository, ILogger<PartTypeService> logger)
         {
             this.partTypeRepository = partTypeRepository;
@@ -39,7 +39,7 @@
                     })
                     .ToArrayAsync();
                 return CreateResponse<IEnumerable<GetPartTypesResponseData>>
-                    (ServiceResponseStatus.Success,partTypes);
+                    (ServiceResponseStatus.Success, partTypes);
             }//End of try block
             catch (Exception ex)
             {
@@ -58,17 +58,17 @@
                 return CreateResponse(
                     ServiceResponseStatus.ValidationError, validationResults);
             }
-                        
+
             try
             {
-                if (await this.partTypeRepository.CountAsync() >= MaxAvailablePartTypes)
+                if (await this.partTypeRepository.CountEntriesAsync() >= MaxAvailablePartTypes)
                 {
                     return CreateResponse(
                         ServiceResponseStatus.InvalidOperation, $"Не могат да се добавят повече от {MaxAvailablePartTypes} типа части.");
                 }
 
                 var name = request.Name.Trim();
-                if (await this.partTypeRepository.AnyPartTypeByNameAsync(name))
+                if (await this.partTypeRepository.AnyAsync(pt => pt.Name.ToLower() == name.ToLower()))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "Вече съществува тип част със същото име.");
@@ -78,7 +78,7 @@
                 {
                     Name = name
                 };
-              
+
                 await this.partTypeRepository.AddAsync(partType);
                 await this.partTypeRepository.SaveChangesAsync();
 
@@ -91,7 +91,7 @@
                     ServiceResponseStatus.GeneralError, "Възникна грешка при добавянето на нов тип част.");
             }//End of catch block
         }//End of AddAsync method
-               
+
         public async Task<ServiceResponse> UpdateAsync(UpdatePartTypeRequestData request)
         {
             ICollection<ValidationResult> validationResults = new List<ValidationResult>();
@@ -106,12 +106,12 @@
                 return CreateResponse(
                     ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип част.");
             }
-           
+
             try
-            {    
+            {
                 var name = request.Name.Trim();
-                PartType? partType = await this.partTypeRepository.GetByIdAsync(request.Id);
-               
+                PartType? partType = await this.partTypeRepository.GetAll().FirstOrDefaultAsync(d => d.Id == request.Id); 
+
                 if (partType == null)
                 {
                     return CreateResponse(
@@ -123,8 +123,7 @@
                     return CreateResponse(ServiceResponseStatus.Success);
                 }
 
-                if (!name.Equals(partType.Name, StringComparison.OrdinalIgnoreCase) 
-                     && await this.partTypeRepository.AnyPartTypeByNameAsync(name))
+                if (await this.partTypeRepository.AnyAsync(pt => pt.Id != partType.Id && pt.Name.ToLower() == name.ToLower()))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "Вече съществува тип част със същото име.");
@@ -142,9 +141,9 @@
             }//End of catch block
         }//End of UpdateAsync method
 
-        public async Task<ServiceResponse> RemoveAsync(int id)
+        public async Task<ServiceResponse> RemoveAsync(int partTypeId)
         {
-            if (id <= 0)
+            if (partTypeId <= 0)
             {
                 return CreateResponse(
                     ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип част.");
@@ -152,14 +151,14 @@
 
             try
             {
-                PartType? partType = await this.partTypeRepository.GetByIdAsync(id);
+                PartType? partType = await this.partTypeRepository.GetAll().FirstOrDefaultAsync(d => d.Id == partTypeId);
                 if (partType == null)
                 {
                     return CreateResponse(
                         ServiceResponseStatus.NotFound, "Типът част не е намерен.");
                 }
 
-                if (await this.partRepository.AnyPartTypeAddedByIdAsync(id))
+                if (await this.partRepository.AnyAsync(p => p.PartTypeId == partTypeId))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.Conflict, "Не може да се изтрие типът част, защото е свързан със съществуващи части.");
@@ -175,6 +174,21 @@
                 return CreateResponse(ServiceResponseStatus.GeneralError, "Възникна грешка при изтриването на типа част.");
             }//End of catch block
         }//End of RemoveAsync method
-    }
+    
+    public async Task<ServiceResponse<int>> GetEntriesCountAsync()
+        {
+            try
+            {
+                int count = await partTypeRepository.CountEntriesAsync();
+                return CreateResponse<int>(ServiceResponseStatus.Success, count);
+            }//End of try block
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "An error occurred while retrieving the number of registered part types.");
+                return CreateResponse<int>(ServiceResponseStatus.GeneralError, default,
+                    "Възникна грешка при извличането на броя записани типове части.");
+            }//End of catch block
+        }//End of GetEntriesCountAsync method
+    } 
 }
 

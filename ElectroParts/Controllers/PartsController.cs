@@ -6,8 +6,7 @@
     using ElectroParts.Web.ViewModels.Part;
     using ElectroParts.Web.ViewModels.Part.Select;
     using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;   
-    using ElectroParts.Services.Core.Data.Common;    
+    using Microsoft.AspNetCore.Mvc;
 
     public class PartsController : Controller
     {
@@ -28,11 +27,10 @@
         {
             var requestData = new GetPartsRequestData
             {
-                SkipEntries = 0,
-                TakeEntries = 10
+                
             };
 
-            var parts = await this.partService.GetAllAsync(requestData);
+            var parts = await this.partService.GetAllByPageAsync(requestData);
 
             IReadOnlyCollection<PartListViewModel> model = parts.Data
                 .Select(p => new PartListViewModel
@@ -51,12 +49,7 @@
         [Authorize]
         public async Task<IActionResult> Details(int id)
         {
-            var requestData = new GetPartDetailsRequestData
-            {
-                Id = id
-            };
-
-            var part = await this.partService.GetDetailsAsync(requestData);
+            var part = await this.partService.GetDetailsAsync(id);
 
             if (part == null)
             {
@@ -150,9 +143,8 @@
                 PartTypeId = requestData.PartTypeId, 
                 ManufacturerId = requestData.ManufacturerId, 
                 ShortDescription = requestData.ShortDescription,
-                Description = requestData.Description,
-                UserId=userId
-                });
+                Description = requestData.Description,                
+                },userId);
 
             return RedirectToAction(nameof(Index));
         }

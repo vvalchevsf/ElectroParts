@@ -27,9 +27,7 @@
             EntityValidation.Part.DescriptionMaxLength,
             ErrorMessage = "Описанието не може да надвишава {1} символа.")]
         public string? Description { get; set; }
-
-        [Required(ErrorMessage = "Потребителското име е задължително.")]
-        public string UserId { get; set; } = null!;
+                
     }
 }
 

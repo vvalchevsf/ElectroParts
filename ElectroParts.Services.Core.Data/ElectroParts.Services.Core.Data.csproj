@@ -10,4 +10,8 @@
     <ProjectReference Include="..\ElectroParts.Common\ElectroParts.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Common\Response\" />
+  </ItemGroup>
+
 </Project>

@@ -90,15 +90,11 @@
         }
 
         //NEW Ads
-        public async Task<int> CountAsync()
+        public async Task<int> CountEntriesAsync()
         {
             return await this.DbSet.CountAsync();
         }
-        public async Task<TEntity?> GetByIdAsync(int id)
-        {
-            return await this.DbSet.FindAsync(id);
-        }
-
+        
         public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate)
         {
             return await this.DbSet.AnyAsync(predicate);

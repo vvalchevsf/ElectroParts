@@ -3,8 +3,6 @@
     using ElectroParts.Data.Repository.Contracts.Common;
     using ElectroParts.Data.Models;
     public interface IDeviceTypeRepository : IRepository<DeviceType>
-    {
-        Task<bool> AnyDeviceTypeByNameAsync(string name);
-        
+    {        
     }    
 }

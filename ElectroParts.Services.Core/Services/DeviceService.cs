@@ -3,38 +3,36 @@
     using ElectroParts.Data.Models;
     using ElectroParts.Data.Repository.Contracts;
     using ElectroParts.Services.Core.Contracts;
+    using ElectroParts.Services.Core.Contracts.Common;
     using ElectroParts.Services.Core.Data.Common;
+    using ElectroParts.Services.Core.Data.Common.Request;
     using ElectroParts.Services.Core.Data.Device.Request;
     using ElectroParts.Services.Core.Data.Device.Response;   
     using ElectroParts.Services.Core.Utilities.Common;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.IdentityModel.Tokens;
-    using System.ComponentModel.DataAnnotations;
-    using static ElectroParts.Common.Constants.EntityValidation;
+    using Microsoft.Extensions.Logging;    
+    using System.ComponentModel.DataAnnotations;    
     using static ElectroParts.Services.Core.Utilities.Common.ServiceResponseBuilder;
     
-
-
     public class DeviceService : IDeviceService
     {
 
         private readonly IDeviceRepository deviceRepository;
-        private readonly IManufacturerRepository manufacturerRepository;        
-        private readonly IPartRepository partRepository;
+        private readonly IManufacturerRepository manufacturerRepository; 
         private readonly IDeviceTypeRepository deviceTypeRepository;
+        private readonly IDevicePartOperations devicePartOperations;
         private readonly ILogger<DeviceService> logger;        
 
         public DeviceService(IDeviceRepository deviceRepository, 
-                             IManufacturerRepository manufacturerRepository, 
-                             IPartRepository partRepository, 
+                             IManufacturerRepository manufacturerRepository,                              
                              IDeviceTypeRepository deviceTypeRepository,
+                             IDevicePartOperations devicePartOperations,
                              ILogger<DeviceService> logger)
         {           
             this.deviceRepository = deviceRepository;
             this.manufacturerRepository = manufacturerRepository;
-            this.partRepository = partRepository;
             this.deviceTypeRepository = deviceTypeRepository;
+            this.devicePartOperations = devicePartOperations;
             this.logger= logger;
         }//End of constructor
 
@@ -50,7 +48,7 @@
             int skipEntries = (requestData.Page - 1) * requestData.TakeEntries;
             try
             {
-                int entries = await this.deviceRepository.CountAsync();
+                int entries = await this.deviceRepository.CountEntriesAsync();
                 if (entries == 0)
                 {
                     return CreateResponse<IEnumerable<GetDevicesResponseData>>(
@@ -65,7 +63,8 @@
 
                 var data = await this.deviceRepository
                    .GetAllAsNoTracking()
-                   .OrderBy(d => d.Id)
+                   .OrderBy(d => d.Name.ToLower())
+                   .ThenBy(d=>d.Model)                  
                    .Skip(skipEntries)
                    .Take(requestData.TakeEntries)
                    .Select(d => new GetDevicesResponseData
@@ -79,7 +78,7 @@
                    })
                    .ToArrayAsync();
 
-                return new ServiceResponse<IEnumerable<GetDevicesResponseData>> { Status = ServiceResponseStatus.Success, Data = data };
+                return CreateResponse<IEnumerable<GetDevicesResponseData>>(ServiceResponseStatus.Success, data);
             }//End of try block
             catch (Exception ex)
             {
@@ -90,49 +89,51 @@
         }//End of GetAllByPageAsync method
 
         public async Task<ServiceResponse<GetDeviceDetailsResponseData?>> GetDetailsAsync(int deviceId)
-        {
-           
+        {           
             if (deviceId <= 0)
             {
                 return CreateResponse<GetDeviceDetailsResponseData?>(
                                  ServiceResponseStatus.InvalidInput, null, "Невалиден идентификатор на устройство.");
             }
-            try
-            {
-                if (!await this.deviceRepository.AnyAsync(d=>d.Id == deviceId))
-                {
-                    return CreateResponse<GetDeviceDetailsResponseData?>(
-                                 ServiceResponseStatus.NotFound, null, "Устройството не е намерено.");
-                }
 
-                var deviceDetails =await this.deviceRepository.GetByIdAsync(deviceId);
-                var deviceResponse = new GetDeviceDetailsResponseData
-                            {
-                                Id = deviceDetails!.Id,
-                                DeviceTypeId = deviceDetails.DeviceTypeId,
-                                Name = deviceDetails.Name,
-                                Model = deviceDetails.Model,
-                                DeviceTypeName = deviceDetails.DeviceType.Name,
-                                ManufacturerId = deviceDetails.ManufacturerId,
-                                ManufacturerName = deviceDetails.Manufacturer.Name,
-                                Description = deviceDetails.Description,
-                                CreatedOn = deviceDetails.CreatedOn,
-                                        Parts = deviceDetails.DeviceParts
+            try
+            {                
+                var deviceDetails = await this.deviceRepository
+                                               .GetAllAsNoTracking()
+                                               .Where(d => d.Id == deviceId)
+                                               .Select(d => new GetDeviceDetailsResponseData
+                                               {
+                                                   Id = d.Id,
+                                                   DeviceTypeId = d.DeviceTypeId,
+                                                   Name = d.Name,
+                                                   Model = d.Model,
+                                                   DeviceTypeName = d.DeviceType.Name,
+                                                   ManufacturerId = d.ManufacturerId,
+                                                   ManufacturerName = d.Manufacturer.Name,
+                                                   Description = d.Description,
+                                                   CreatedOn = d.CreatedOn,
+                                                   Parts = d.DeviceParts
                                                .Select(dp => new PartReferenceResponseData
                                                {
                                                    Id = dp.PartId,
                                                    Name = dp.Part.Name
                                                })
                                                           .ToArray()
-                            };
-
-                return CreateResponse<GetDeviceDetailsResponseData?>(ServiceResponseStatus.Success, deviceResponse);
+                                               })
+                                               .FirstOrDefaultAsync();
+                if (deviceDetails == null)
+                {
+                        return CreateResponse<GetDeviceDetailsResponseData?>(
+                                     ServiceResponseStatus.NotFound, null, "Устройството не е намерено.");
+                }
+                
+                return CreateResponse<GetDeviceDetailsResponseData?>(ServiceResponseStatus.Success, deviceDetails);
             }//End of try block
             catch (Exception ex)
             {
                 this.logger.LogError(ex, "An error occurred while retrieving device.");
                 return CreateResponse<GetDeviceDetailsResponseData?>
-                    (ServiceResponseStatus.GeneralError, null, "Възникна грешка при извличането на устройстваото.");
+                    (ServiceResponseStatus.GeneralError, null, "Възникна грешка при извличането на устройството.");
             }//End of catch block
         }//End of GetDetailsAsync method
 
@@ -145,7 +146,7 @@
                     ServiceResponseStatus.ValidationError, validationResults);
             }
 
-            if (userId.IsNullOrEmpty())
+            if (string.IsNullOrWhiteSpace(userId))
             {
                 return CreateResponse(
                     ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на потребител.");
@@ -169,7 +170,7 @@
                     return CreateResponse(ServiceResponseStatus.InvalidInput, "Няма производител с този идентификатор.");
                 }
 
-                var device = new ElectroParts.Data.Models.Device
+                var device = new Device
                 {
                     Name = requestData.Name,
                     Model = requestData.Model,
@@ -204,7 +205,9 @@
                         
             try
             {
-                if (!await this.deviceRepository.AnyAsync(d => d.Id == requestData.Id))
+                var device=await deviceRepository.GetAll().FirstOrDefaultAsync(d => d.Id == requestData.Id); 
+
+                if (device == null)
                     {
                         return CreateResponse( ServiceResponseStatus.NotFound, "Устройството не е намерено.");
                     }
@@ -225,18 +228,13 @@
                     {
                         return CreateResponse(ServiceResponseStatus.InvalidInput, "Няма производител с този идентификатор.");
                     }
-
-                var data=await deviceRepository.GetByIdAsync(requestData.Id);
-                if (data == null) throw new Exception("Returns a null result despite the existence of a record");
                 
-                    data.Name = requestData.Name;
-                    data.Model = requestData.Model;
-                    data.DeviceTypeId = requestData.DeviceTypeId;
-                    data.ManufacturerId = requestData.ManufacturerId;
-                    data.Description = requestData.Description;
-                
-
-                this.deviceRepository.Update(data);
+                    device.Name = requestData.Name;
+                    device.Model = requestData.Model;
+                    device.DeviceTypeId = requestData.DeviceTypeId;
+                    device.ManufacturerId = requestData.ManufacturerId;
+                    device.Description = requestData.Description;
+             
                 await this.deviceRepository.SaveChangesAsync();
 
                 return CreateResponse(ServiceResponseStatus.Success);
@@ -258,120 +256,54 @@
                                  ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на устройство.");
             }
 
-
             try
             {
-                if (!await this.deviceRepository.AnyAsync(d => d.Id == removeId))
+                var deviceDelete = await this.deviceRepository.GetAll().FirstOrDefaultAsync(d => d.Id == removeId); 
+                if (deviceDelete==null)
                 {
                     return CreateResponse(
                                  ServiceResponseStatus.NotFound, "Устройството не е намерено.");
                 }
 
-                var deviceDelete = await this.deviceRepository.GetByIdAsync(removeId);
+                
                 deviceRepository.Remove(deviceDelete);
                 await deviceRepository.SaveChangesAsync();
                 return CreateResponse(ServiceResponseStatus.Success);
             }//End of try block
             catch (Exception ex)
             {
-                this.logger.LogError(ex, "An error occurred while retrieving device.");
+                this.logger.LogError(ex, "An error occurred while removing device.");
                 return CreateResponse
-                    (ServiceResponseStatus.GeneralError, "Възникна грешка при изтриването на устройстваото.");
+                    (ServiceResponseStatus.GeneralError, "Възникна грешка при изтриването на устройството.");
             }//End of catch block
-        }//End of GetDetailsAsync method
+        }//End of RemoveAsync( method
 
-        public async Task<ServiceResponse> AddPartAsync(int deviceId, int partId)
+        //--Common
+        public Task<ServiceResponse> AddPartToDeviceAsync(AddPartToDeviceRequestData requestData)
         {
-            if (deviceId <= 0)
-            {
-                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
-            }
-
-            if (partId <= 0)
-            {
-                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
-            }
-
-            var deviceExists = await this.deviceRepository
-                .AnyAsync(d => d.Id == deviceId);
-
-            var partExists = await this.partRepository
-                .AnyAsync(p => p.Id == partId);
-
-            if (!deviceExists || !partExists)
-            {
-                return new ServiceResponse { Status = ServiceResponseStatus.NotFound };
-            }
-
-            var device= await this.deviceRepository.GetByIdAsync(deviceId);
-
-            var linkExists = device.DeviceParts.Any(dp => dp.Part.Id == partId);              
-                
-
-            if (linkExists)
-            {
-                return new ServiceResponse { Status = ServiceResponseStatus.DuplicateRecord };
-            }
-
-            device.DeviceParts.Add(new DevicePart
-            {
-                DeviceId = device.Id,
-                PartId = partId
-            });
-            
-            await this.deviceRepository.SaveChangesAsync();
-
-            return new ServiceResponse { Status = ServiceResponseStatus.Success };
+            return this.devicePartOperations.AddPartToDeviceAsync(requestData);
         }
 
-        public async Task<ServiceResponse> RemovePartAsync(int deviceId, int partId)
+        public Task<ServiceResponse> RemovePartFromDeviceAsync(RemovePartFromDeviceRequestData requestData)
         {
-            if (deviceId <= 0)
-            {
-                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
-            }
-
-            if (partId <= 0)
-            {
-                return new ServiceResponse { Status = ServiceResponseStatus.InvalidInput };
-            }
-
-            var deviceExists = await this.deviceRepository
-                .AnyAsync(d => d.Id == deviceId);
-
-            var partExists = await this.partRepository
-                .AnyAsync(p => p.Id == partId);
-
-           
-
-            var device = await this.deviceRepository.GetByIdAsync(deviceId);
-
-            var linkExists = device.DeviceParts.FirstOrDefault(dp => dp.Part.Id == partId);
-
-
-
-            device.DeviceParts.Remove(linkExists);
-            
-
-            await this.deviceRepository.SaveChangesAsync();
-
-            return new ServiceResponse { Status = ServiceResponseStatus.Success };
+            return this.devicePartOperations.RemovePartFromDeviceAsync(requestData);
         }
+
         public async Task<ServiceResponse<int>> GetEntriesCountAsync()
         {
             try
             {
-                int count = await manufacturerRepository.CountAsync();
+                int count = await deviceRepository.CountEntriesAsync();
                 return CreateResponse<int>(ServiceResponseStatus.Success, count);
-            }
+            }//End of try block
             catch (Exception ex)
             {
-                this.logger.LogError(ex, "An error occurred while removing a part type.");
-                return CreateResponse<int>(ServiceResponseStatus.GeneralError, default, "Възникна грешка при изтриването на производителя.");
-            }
+                this.logger.LogError(ex, "An error occurred while retrieving the number of registered devices..");
+                return CreateResponse<int>(ServiceResponseStatus.GeneralError, default,
+                    "Възникна грешка при извличането на броя записани устройства.");
+            }//End of catch block
 
-        }
-
+        }//End of GetEntriesCountAsync method
     }
 }
 

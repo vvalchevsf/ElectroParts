@@ -35,13 +35,13 @@ namespace ElectroParts.Data.Context
 
             builder.Entity<DevicePart>()
                 .HasOne(dp => dp.Device)
-                .WithMany()
+                .WithMany(d => d.DeviceParts)
                 .HasForeignKey(dp => dp.DeviceId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<DevicePart>()
                 .HasOne(dp => dp.Part)
-                .WithMany()
+                .WithMany(p => p.DeviceParts)
                 .HasForeignKey(dp => dp.PartId)
                 .OnDelete(DeleteBehavior.Cascade);
 

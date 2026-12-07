@@ -1,4 +1,4 @@
-﻿namespace ElectroParts.Services.Core.Contracts
+﻿namespace ElectroParts.Services.Core.Contracts.Common
 {
     using ElectroParts.Services.Core.Data.Common;
     public interface IBaseService

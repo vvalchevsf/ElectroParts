@@ -59,7 +59,7 @@
             int skipEntries = (requestData.Page - 1) * requestData.TakeEntries;
             try
             {
-                int entries = await manufacturerRepository.CountAsync();
+                int entries = await manufacturerRepository.CountEntriesAsync();
                 
                 if (entries == 0)
                 {
@@ -110,7 +110,7 @@
             {
 
                 var name = requestData.Name.Trim();
-                if (await this.manufacturerRepository.AnyManufacturerByNameAsync(name))
+                if (await this.manufacturerRepository.AnyAsync(m=>m.Name.ToLower()==name.ToLower()))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "Вече съществува производител със същото име.");
@@ -155,7 +155,7 @@
             try
             {
                 var name = requestData.Name.Trim();
-                Manufacturer? manufacturer = await this.manufacturerRepository.GetByIdAsync(requestData.Id);
+                Manufacturer? manufacturer = await this.manufacturerRepository.GetAll().FirstOrDefaultAsync(d => d.Id == requestData.Id); ;
 
                 if (manufacturer == null)
                 {
@@ -163,8 +163,7 @@
                         ServiceResponseStatus.NotFound, "Производителят не е намерен.");
                 }
 
-                if (!name.Equals(manufacturer.Name, StringComparison.OrdinalIgnoreCase)
-                     && await this.manufacturerRepository.AnyManufacturerByNameAsync(name))
+                if (await this.manufacturerRepository.AnyAsync(m=>m.Id!=manufacturer.Id&&m.Name.ToLower()==name.ToLower()))                    
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "Вече съществува друг производител със същото име.");
@@ -186,9 +185,9 @@
             }//End of catch block
         }//End of UpdateAsync method
     
-    public async Task<ServiceResponse> RemoveAsync(int id)
+    public async Task<ServiceResponse> RemoveAsync(int manufacturerId)
         {
-            if (id <= 0)
+            if (manufacturerId <= 0)
             {
                 return CreateResponse(
                     ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на производител.");
@@ -196,7 +195,7 @@
 
             try
             {
-                Manufacturer? manufacturer = await this.manufacturerRepository.GetByIdAsync(id);
+                Manufacturer? manufacturer = await this.manufacturerRepository.GetAll().FirstOrDefaultAsync(d => d.Id == manufacturerId); ;
 
                 if (manufacturer == null)
                 {
@@ -204,12 +203,12 @@
                         ServiceResponseStatus.NotFound, "Производителят не е намерен.");
                 }
 
-                if (await this.partRepository.AnyManufacturerAddedByIdAsync(id))
+                if (await this.partRepository.AnyAsync(p => p.ManufacturerId == manufacturerId))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.Conflict, "Производителят не може да бъде изтрит, защото е свързан със съществуващи части.");
                 }
-                if (await this.deviceRepository.AnyManufacturerAddedByIdAsync(id))
+                if (await this.deviceRepository.AnyAsync(d=>d.ManufacturerId==manufacturerId))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.Conflict, "Производителят не може да бъде изтрит, защото е свързан със съществуващи устройства.");
@@ -231,7 +230,7 @@
         {
             try
             {
-                int count = await manufacturerRepository.CountAsync();
+                int count = await manufacturerRepository.CountEntriesAsync();
                 return CreateResponse<int>(ServiceResponseStatus.Success, count);
             }//End of try block
             catch (Exception ex) 

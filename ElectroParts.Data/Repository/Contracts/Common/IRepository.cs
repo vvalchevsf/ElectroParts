@@ -29,8 +29,7 @@ namespace ElectroParts.Data.Repository.Contracts.Common
         int SaveChanges();
         Task<int> SaveChangesAsync();
 
-        Task<int> CountAsync();//Returns the total number of entities in the repository asynchronously.
-        Task<TEntity?> GetByIdAsync(int id);
+        Task<int> CountEntriesAsync();//Returns the total number of entities in the repository asynchronously.
         Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate);
     }
 }

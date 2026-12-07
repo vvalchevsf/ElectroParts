@@ -1,15 +1,14 @@
 ﻿namespace ElectroParts.Controllers
 {
-    using ElectroParts.Common;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Data.Device.Request;    
-    using ElectroParts.Services.Core.Data.Manufacturer.Request;
     using ElectroParts.Web.ViewModels.Device;
-    using ElectroParts.Web.ViewModels.Part;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;
+    using ElectroParts.Web.ViewModels.Part;    
     using ElectroParts.Services.Core.Data.Part.Request;
     using ElectroParts.Services.Core.Data.Common;
+    using ElectroParts.Services.Core.Data.Common.Request;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
 
     public class DevicesController : BaseController
     {
@@ -209,11 +208,10 @@
                 return NotFound();
             }
 
-            var parts = await this.partService.GetAllAsync(
+            var parts = await this.partService.GetAllByPageAsync(
                 new GetPartsRequestData
                 {
-                    SkipEntries = 0,
-                    TakeEntries = 1000
+                   
                 });
 
             var linkedPartIds = device.Data.Parts.Select(p => p.Id).ToHashSet();
@@ -240,7 +238,7 @@
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddPart(int id, int partId)
         {
-            var added = await this.deviceService.AddPartAsync(id, partId);
+            var added = await this.deviceService.AddPartToDeviceAsync(new AddPartToDeviceRequestData() {DeviceId= id,PartId = partId });
 
             if (added.Status != ServiceResponseStatus.Success)
             {
@@ -255,11 +253,11 @@
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemovePart(int id, int partId)
         {
-            var removed = await this.deviceService.RemovePartAsync(id, partId);
-
+            var removed = await this.deviceService.RemovePartFromDeviceAsync(new RemovePartFromDeviceRequestData() { DeviceId = id, PartId = partId });
+            
             if (removed.Status != ServiceResponseStatus.Success)
             {
-                return NotFound();
+                return NotFound($"Грешка => {removed.Status}  => {removed.ErrorsMessage}");
             }
 
             return RedirectToAction(nameof(Details), new { id });
@@ -274,9 +272,9 @@
 
             var device = await deviceService.GetDetailsAsync(requestData);
 
-            if (device == null)
+            if (device== null||device.Data == null)
             {
-                return NotFound();
+                return NotFound($"Eroor code {device?.Status}");
             }
 
             var model = new DeviceDetailsViewModel

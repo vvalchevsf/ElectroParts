@@ -61,14 +61,14 @@
 
             try
             {
-                if (await this.deviceTypeRepository.CountAsync() >= MaxAvailableDeviceTypes)
+                if (await this.deviceTypeRepository.CountEntriesAsync() >= MaxAvailableDeviceTypes)
                 {
                     return CreateResponse(
                         ServiceResponseStatus.InvalidOperation, $"Не могат да се добавят повече от {MaxAvailableDeviceTypes} типа устройства.");
                 }
 
                 var name = request.Name.Trim();
-                if (await this.deviceTypeRepository.AnyDeviceTypeByNameAsync(name))
+                if (await this.deviceTypeRepository.AnyAsync(dp=>dp.Name.ToLower()==name.ToLower()))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "Вече съществува тип устройство със същото име.");
@@ -110,7 +110,7 @@
             try
             {
                 var name = request.Name.Trim();
-                DeviceType? deviceType = await this.deviceTypeRepository.GetByIdAsync(request.Id);
+                DeviceType? deviceType = await this.deviceTypeRepository.GetAll().FirstOrDefaultAsync(d => d.Id == request.Id);
                 
                 if (deviceType == null)
                 {
@@ -124,7 +124,7 @@
                 } 
                 
                 if (!name.Equals(deviceType.Name, StringComparison.OrdinalIgnoreCase) 
-                    && await this.deviceTypeRepository.AnyDeviceTypeByNameAsync(name))
+                    && await this.deviceTypeRepository.AnyAsync(dp => dp.Name.ToLower() == name.ToLower()))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.DuplicateRecord, "Вече съществува тип устройство със същото име.");
@@ -142,9 +142,9 @@
             }//End of catch block
         }//End of UpdateAsync method
 
-        public async Task<ServiceResponse> RemoveAsync(int id)
+        public async Task<ServiceResponse> RemoveAsync(int deviceTypeId)
         {
-            if (id <= 0)
+            if (deviceTypeId <= 0)
             {
                 return CreateResponse(
                     ServiceResponseStatus.InvalidInput, "Невалиден идентификатор на тип устройство.");
@@ -152,14 +152,14 @@
 
             try
             {
-                DeviceType? deviceType = await this.deviceTypeRepository.GetByIdAsync(id);
+                DeviceType? deviceType = await this.deviceTypeRepository.GetAll().FirstOrDefaultAsync(d => d.Id ==deviceTypeId); ;
                 if (deviceType == null)
                 {
                     return CreateResponse(
                         ServiceResponseStatus.NotFound, "Типът устройство не е намерен.");
                 }
 
-                if (await this.deviceRepository.AnyDeviceTypeAddedByIdAsync(id))
+                if (await this.deviceRepository.AnyAsync(d=>d.DeviceTypeId==deviceTypeId))
                 {
                     return CreateResponse(
                         ServiceResponseStatus.Conflict, "Типът устройство не може да бъде изтрит, тъй като е свързан със съществуващи устройства.");
@@ -175,5 +175,21 @@
                 return CreateResponse(ServiceResponseStatus.GeneralError, "Възникна грешка при изтриването на типа устройства.");
             }//End of catch block
         }//End of RemoveAsync method
+
+        public async Task<ServiceResponse<int>> GetEntriesCountAsync()
+        {
+            try
+            {
+                int count = await deviceTypeRepository.CountEntriesAsync();
+                return CreateResponse<int>(ServiceResponseStatus.Success, count);
+            }//End of try block
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "An error occurred while retrieving the number of registered device types.");
+                return CreateResponse<int>(ServiceResponseStatus.GeneralError, default,
+                    "Възникна грешка при извличането на броя типове устройства устройства.");
+            }//End of catch block
+
+        }//End of GetEntriesCountAsync method
     }
 }
