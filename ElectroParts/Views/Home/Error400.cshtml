@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "400 - Bad Request";
+}
+
+<div class="text-center py-5">
+    <img src="~/images/errors/bad-request.png"
+         alt="Счупен микрочип"
+         class="img-fluid mb-4" />
+
+    <h1 class="text-danger">400 - Bad Request</h1>
+    <h3>Невалидна заявка</h3>
+    <p>Подадената заявка не може да бъде обработена.</p>
+
+    <a asp-controller="Home" asp-action="Index"
+       class="btn btn-primary">
+        Към началната страница
+    </a>
+</div>

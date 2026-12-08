@@ -26,4 +26,8 @@
     <ProjectReference Include="..\ElectroParts.Web.ViewModels\ElectroParts.Web.ViewModels.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\images\errors\" />
+  </ItemGroup>
+
 </Project>

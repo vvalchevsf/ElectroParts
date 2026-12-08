@@ -1,0 +1,20 @@
+﻿@model int
+
+@{
+    ViewData["Title"] = "Неизвестна грешка";
+}
+
+<div class="text-center py-5">
+    <img src="~/images/errors/unknown-error.png"
+         alt="Неизвестна системна грешка"
+         class="img-fluid mb-4" />
+
+    <h1 class="text-warning">Неизвестна грешка!</h1>
+    <h3>Възникна неочакван проблем.</h3>
+    <h4>HTTP статус код: @Model</h4>
+    <p>Заявката не може да бъде обработена.</p>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        Към началната страница
+    </a>
+</div>

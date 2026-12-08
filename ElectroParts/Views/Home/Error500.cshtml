@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "500 - Server Error";
+}
+
+<div class="text-center py-5">
+    <img src="~/images/errors/server-error.png"
+         alt="Проблем със сървъра"
+         class="img-fluid mb-4" />
+
+    <h1 class="text-danger">500 - Server Error</h1>
+    <h3>Възникна вътрешна грешка!</h3>
+    <p>Възникна неочакван проблем при обработката на заявката. Моля, опитайте отново по-късно.</p>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        Към началната страница
+    </a>
+</div>

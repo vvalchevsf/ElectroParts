@@ -54,7 +54,7 @@ namespace ElectroParts
             WebApplication app = builder.Build();
 
             // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
+            if (false)//app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
                 app.UseDeveloperExceptionPage();
@@ -65,6 +65,13 @@ namespace ElectroParts
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
+
+            // Handling HTTP status codes without a custom page            
+            app.UseStatusCodePagesWithReExecute("/Home/Error","?statusCode={0}");
+
+            app.UseHttpsRedirection();
+            app.UseStaticFiles();
+
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();

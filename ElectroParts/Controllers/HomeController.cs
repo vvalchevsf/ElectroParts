@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
-
 namespace ElectroParts.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Http;
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -16,6 +16,22 @@ namespace ElectroParts.Controllers
             return View();
         }
 
-        
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error(int? statusCode)
+        {
+            Console.WriteLine($"Kurrrrrrrrrrrrrrr - Error -> {statusCode}");
+            switch (statusCode)
+            {                
+                case StatusCodes.Status400BadRequest:  return View("Error400");
+                case StatusCodes.Status404NotFound: return View("Error404");
+                case null: 
+                case StatusCodes.Status500InternalServerError: return View("Error500");
+                
+            }
+            return View("ErrorUnknown",statusCode);
+        }
+
+       
+
     }
 }
