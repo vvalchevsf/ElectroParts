@@ -54,7 +54,7 @@ namespace ElectroParts
             WebApplication app = builder.Build();
 
             // Configure the HTTP request pipeline.
-            if (false)//app.Environment.IsDevelopment())
+            if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
                 app.UseDeveloperExceptionPage();

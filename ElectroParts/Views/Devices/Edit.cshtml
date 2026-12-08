@@ -1,8 +1,8 @@
-﻿@using Microsoft.AspNetCore.Mvc.Rendering
+﻿```cshtml
 @model ElectroParts.Web.ViewModels.Device.DeviceFormViewModel
 
 @{
-    ViewData["Title"] = "Редактирай устройство"; ;
+    ViewData["Title"] = "Редактирай устройство";
 }
 
 <h1>Редактирай устройство</h1>
@@ -11,9 +11,8 @@
 
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Edit" asp-route-id="@ViewBag.DeviceId" method="post">
-            <input type="hidden" name="id" value="@ViewBag.DeviceId" />
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
 
             <div class="form-group mb-3">
                 <label asp-for="Name" class="control-label">Име</label>
@@ -30,7 +29,7 @@
             <div class="form-group mb-3">
                 <label asp-for="DeviceTypeId" class="control-label">Тип устройство</label>
                 <select asp-for="DeviceTypeId"
-                        asp-items="@(new SelectList(ViewBag.DeviceTypes, "Id", "Name"))"
+                        asp-items="Model.DeviceTypes"
                         class="form-select">
                     <option value="">-- Избери тип --</option>
                 </select>
@@ -40,7 +39,7 @@
             <div class="form-group mb-3">
                 <label asp-for="ManufacturerId" class="control-label">Производител</label>
                 <select asp-for="ManufacturerId"
-                        asp-items="@(new SelectList(ViewBag.Manufacturers, "Id", "Name"))"
+                        asp-items="Model.Manufacturers"
                         class="form-select">
                     <option value="">-- Избери производител --</option>
                 </select>
@@ -64,3 +63,4 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+```

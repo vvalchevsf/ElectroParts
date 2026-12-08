@@ -1,14 +1,15 @@
 ﻿namespace ElectroParts.Controllers
 {
     using ElectroParts.Services.Core.Contracts;
-    using ElectroParts.Services.Core.Data.Device.Request;    
-    using ElectroParts.Web.ViewModels.Device;
-    using ElectroParts.Web.ViewModels.Part;    
-    using ElectroParts.Services.Core.Data.Part.Request;
     using ElectroParts.Services.Core.Data.Common;
     using ElectroParts.Services.Core.Data.Common.Request;
+    using ElectroParts.Services.Core.Data.Device.Request;    
+    using ElectroParts.Services.Core.Data.Part.Request;
+    using ElectroParts.Web.ViewModels.Device;
+    using ElectroParts.Web.ViewModels.Part;    
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Rendering;
 
     public class DevicesController : BaseController
     {
@@ -51,22 +52,35 @@
             return View(model);
         }
 
-               
+
         [Authorize]
         public async Task<IActionResult> Create()
         {
-            await LoadCreateViewDataAsync();
-            return View();
+            var model = new DeviceFormViewModel();
+
+            await LoadCreateViewDataAsync(model);
+
+            return View(model);
         }
 
-        private async Task LoadCreateViewDataAsync()
+        private async Task LoadCreateViewDataAsync(DeviceFormViewModel model)
         {
             var manufacturers = await this.manufacturerService.GetAllAsync();
-               
             var deviceTypes = await this.deviceTypeService.GetAllAsync();
 
-            ViewBag.Manufacturers = manufacturers;
-            ViewBag.DeviceTypes = deviceTypes;
+            model.Manufacturers = manufacturers.Data
+                .Select(m => new SelectListItem
+                {
+                    Value = m.Id.ToString(),
+                    Text = m.Name
+                });
+
+            model.DeviceTypes = deviceTypes.Data
+                .Select(dt => new SelectListItem
+                {
+                    Value = dt.Id.ToString(),
+                    Text = dt.Name
+                });
         }
 
         [HttpPost]
@@ -74,9 +88,9 @@
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DeviceFormViewModel requestViewData)
         {
-            if (!ModelState.IsValid) 
+            if (!ModelState.IsValid)
             {
-                await LoadCreateViewDataAsync();
+                await LoadCreateViewDataAsync(requestViewData);
                 return View(requestViewData);
             }
 
@@ -97,46 +111,48 @@
             return RedirectToAction(nameof(Index));
         }
 
+        
         [Authorize]
         public async Task<IActionResult> Edit(int id)
         {
             var device = await this.deviceService.GetDetailsAsync(id);
-                
 
-            if (device == null)
+            if (device.Data == null)
             {
                 return NotFound();
             }
 
-            await LoadCreateViewDataAsync();
-
             var model = new DeviceFormViewModel
             {
+                Id = device.Data.Id,
                 Name = device.Data.Name,
                 Model = device.Data.Model,
                 DeviceTypeId = device.Data.DeviceTypeId,
                 ManufacturerId = device.Data.ManufacturerId,
                 Description = device.Data.Description
             };
-            ViewBag.DeviceId = id;
+
+            await LoadCreateViewDataAsync(model);
+
             return View(model);
         }
 
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit( int id,
-                                                DeviceFormViewModel requestViewData)
+        public async Task<IActionResult> Edit(int id, DeviceFormViewModel requestViewData)
         {
+            
             if (!ModelState.IsValid)
             {
-                await LoadCreateViewDataAsync();
-                ViewBag.DeviceId = id;
+                await LoadCreateViewDataAsync(requestViewData);
                 return View(requestViewData);
             }
+
             
-            UpdateDeviceRequestData requestData = new UpdateDeviceRequestData
+            var requestData = new UpdateDeviceRequestData
             {
+                Id = id,
                 Name = requestViewData.Name,
                 Model = requestViewData.Model,
                 DeviceTypeId = requestViewData.DeviceTypeId,
@@ -145,10 +161,12 @@
             };
 
             var updated = await this.deviceService.UpdateAsync(requestData);
-
+           
             if (updated.Status != ServiceResponseStatus.Success)
             {
-                return NotFound();
+                ModelState.AddModelError(string.Empty, "Възникна грешка при редактирането на устройството.");
+                await LoadCreateViewDataAsync(requestViewData);
+                return View(requestViewData);
             }
 
             return RedirectToAction(nameof(Details), new { id });

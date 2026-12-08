@@ -1,5 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.Rendering
-@model ElectroParts.Web.ViewModels.Device.DeviceFormViewModel
+﻿@model ElectroParts.Web.ViewModels.Device.DeviceFormViewModel
 @{
     ViewData["Title"] = "Добави устройство";
 }
@@ -28,7 +27,7 @@
             <div class="form-group mb-3">
                 <label asp-for="DeviceTypeId" class="control-label">Тип устройство</label>
                 <select asp-for="DeviceTypeId"
-                        asp-items="@(new SelectList(ViewBag.DeviceTypes, "Id", "Name"))"
+                        asp-items="Model.DeviceTypes"
                         class="form-select">
                     <option value="">-- Избери тип --</option>
                 </select>
@@ -47,7 +46,7 @@
             <div class="form-group mb-3">
                 <label asp-for="ManufacturerId" class="control-label">Производител</label>
                 <select asp-for="ManufacturerId"
-                        asp-items="@(new SelectList(ViewBag.Manufacturers, "Id", "Name"))"
+                        asp-items="Model.Manufacturers"
                         class="form-select">
                     <option value="">-- Избери производител --</option>
                 </select>
