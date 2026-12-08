@@ -18,8 +18,7 @@ namespace ElectroParts.Controllers
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error(int? statusCode)
-        {
-            Console.WriteLine($"Kurrrrrrrrrrrrrrr - Error -> {statusCode}");
+        {           
             switch (statusCode)
             {                
                 case StatusCodes.Status400BadRequest:  return View("Error400");
