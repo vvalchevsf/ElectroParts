@@ -3,16 +3,18 @@ namespace ElectroParts
     using ElectroParts.Data.Context;
     using ElectroParts.Data.Repository;
     using ElectroParts.Data.Repository.Contracts;
+    using ElectroParts.Infrastructure.Identity;
     using ElectroParts.Services.Core.Contracts;
     using ElectroParts.Services.Core.Contracts.Common;
     using ElectroParts.Services.Core.Services;
     using ElectroParts.Services.Core.Services.Common;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
-
+    using System.Threading.Tasks;
+    
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -37,12 +39,14 @@ namespace ElectroParts
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+            // Configuring Identity
             builder.Services.AddDefaultIdentity<IdentityUser>(options =>
-            {
-                ConfigureIdentityOptions(options, builder.Configuration);
+                    {
+                        ConfigureIdentityOptions(options, builder.Configuration);
                 
-            }
+                    }
               )
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ElectroPartsDbContext>();
 
            
@@ -52,6 +56,16 @@ namespace ElectroParts
             builder.Services.AddControllersWithViews();
 
             WebApplication app = builder.Build();
+
+            // Инициализация на Identity ролите ще бъде тук.
+            // Initialization of Identity roles
+            using (IServiceScope scope = app.Services.CreateScope())
+            {
+                RoleManager<IdentityRole> roleManager =
+                    scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+                await IdentitySeeder.SeedRolesAsync(roleManager);
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

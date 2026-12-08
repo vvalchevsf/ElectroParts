@@ -2,12 +2,13 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 
-using System.ComponentModel.DataAnnotations;
+using ElectroParts.Common;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ElectroParts.Common;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace ElectroParts.Areas.Identity.Pages.Account;
 
@@ -111,6 +112,8 @@ public class RegisterModel : PageModel
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         if (ModelState.IsValid)
         {
+            bool hasUsers = await _userManager.Users.AnyAsync(); // Check for existing users to determine the initial role.
+
             var user = CreateUser();
 
             await _userStore.SetUserNameAsync(user, Input.UserName, CancellationToken.None);
@@ -120,6 +123,34 @@ public class RegisterModel : PageModel
             if (result.Succeeded)
             {
                 _logger.LogInformation("User created a new account with password.");
+
+                // Sets the first user as Administrator, and each subsequent user as User.
+                 string role = hasUsers ? "User" : "Administrator";
+                IdentityResult roleResult = await _userManager.AddToRoleAsync(user, role);
+
+                if (!roleResult.Succeeded)
+                {
+                    _logger.LogError(
+                        "Failed to assign User role to newly registered user {UserId}. Errors: {Errors}",
+                        user.Id,
+                        string.Join("; ", roleResult.Errors.Select(e => e.Description)));
+
+
+                    IdentityResult deleteResult = await _userManager.DeleteAsync(user);
+
+                    if (!deleteResult.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                            "Failed to assign the default role and clean up the newly created user.");
+                    }
+
+                    foreach (var error in roleResult.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+
+                    return Page();
+                }
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)
                 {
