@@ -49,7 +49,14 @@ namespace ElectroParts
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ElectroPartsDbContext>();
 
-           
+            // Redirects unauthorized users to the custom 403 error page.
+            builder.Services.ConfigureApplicationCookie(options =>            
+                options.Events.OnRedirectToAccessDenied = context =>
+                    {
+                        context.Response.Redirect( "/Home/Error?statusCode=403");
+                        return Task.CompletedTask;
+                    }
+            );
 
 
 
@@ -80,6 +87,7 @@ namespace ElectroParts
                 app.UseHsts();
             }
 
+
             // Handling HTTP status codes without a custom page            
             app.UseStatusCodePagesWithReExecute("/Home/Error","?statusCode={0}");
 
@@ -96,8 +104,16 @@ namespace ElectroParts
             app.UseAuthorization();
 
             app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
+
+            app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
+
+
+
+           
             app.MapRazorPages();
 
             app.Run();

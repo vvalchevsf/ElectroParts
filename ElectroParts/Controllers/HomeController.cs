@@ -22,6 +22,7 @@ namespace ElectroParts.Controllers
             switch (statusCode)
             {                
                 case StatusCodes.Status400BadRequest:  return View("Error400");
+                case StatusCodes.Status403Forbidden:return View("Error403");
                 case StatusCodes.Status404NotFound: return View("Error404");
                 case null: 
                 case StatusCodes.Status500InternalServerError: return View("Error500");
