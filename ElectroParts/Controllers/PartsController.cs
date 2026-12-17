@@ -1,12 +1,15 @@
 ﻿namespace ElectroParts.Controllers
 {
     using ElectroParts.Services.Core.Contracts;
+    using ElectroParts.Services.Core.Data.Common;
     using ElectroParts.Services.Core.Data.Part.Request;
     using ElectroParts.Web.ViewModels.Device;
     using ElectroParts.Web.ViewModels.Part;
     using ElectroParts.Web.ViewModels.Part.Select;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Rendering;
+    using static ElectroParts.Common.ApplicationConstants;
 
     public class PartsController : Controller
     {
@@ -23,28 +26,85 @@
             this.partTypeService = partTypeService;
         }
 
-        public async Task<IActionResult> Index()
+
+        [HttpGet]
+        public async Task<IActionResult> Index(
+            int page = DefaultPageNumber,
+            string? searchTerm = null,
+            int partTypeId = 0)
         {
             var requestData = new GetPartsRequestData
             {
-                
+                Page = page,
+                TakeEntries = DefaultTakeEntries,
+                SearchTerm = searchTerm,
+                PartTypeId = partTypeId
             };
 
-            var parts = await this.partService.GetAllByPageAsync(requestData);
+            var partsResponse = await this.partService.GetAllByPageAsync(requestData);
 
-            IReadOnlyCollection<PartListViewModel> model = parts.Data
-                .Select(p => new PartListViewModel
-                        {
-                            Id = p.Id,
-                            Name = p.Name,
-                            PartTypeName = p.PartTypeName,
-                            ManufacturerId = p.ManufacturerId,
-                            ManufacturerName = p.ManufacturerName,
-                            ShortDescription = p.ShortDescription
-                        }).ToArray();
+            if (partsResponse.Status == ServiceResponseStatus.InvalidInput)
+            {
+                int totalEntries = partsResponse.Data?.TotalEntries ?? 0;
 
-            return this.View(model);
+                int lastPage = (int)Math.Ceiling(
+                    (double)totalEntries / requestData.TakeEntries);
+
+                return RedirectToAction(nameof(Index), new
+                {
+                    page = lastPage,
+                    searchTerm,
+                    partTypeId
+                });
+            }
+
+            if (partsResponse.Status != ServiceResponseStatus.Success &&
+                partsResponse.Status != ServiceResponseStatus.NotEntries)
+            {
+                TempData["ErrorMessage"] =
+                    "Възникна грешка при зареждането на частите.";
+
+                return RedirectToAction(nameof(Index), new
+                {
+                    page = DefaultPageNumber,
+                    searchTerm,
+                    partTypeId
+                });
+            }
+
+            var partTypesResponse = await this.partTypeService.GetAllAsync();
+
+            var model = new PartsListViewModel
+            {
+                SearchTerm = searchTerm,
+                CurrentPage = page,
+                TakeEntries = requestData.TakeEntries,
+                TotalEntries = partsResponse.Data?.TotalEntries ?? 0,
+                TotalPages = (int)Math.Ceiling(
+                    (double)(partsResponse.Data?.TotalEntries ?? 0) / requestData.TakeEntries),
+
+                Parts = partsResponse.Data?.Parts.Select(p => new PartListViewModel
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    PartTypeName = p.PartTypeName,
+                    ManufacturerId = p.ManufacturerId,
+                    ManufacturerName = p.ManufacturerName,
+                    ShortDescription = p.ShortDescription
+                }).ToList() ?? new List<PartListViewModel>(),
+
+                PartTypeId = partTypeId,
+
+                PartTypes = partTypesResponse.Data.Select(pt => new SelectListItem
+                {
+                    Value = pt.Id.ToString(),
+                    Text = pt.Name
+                }).ToList()
+            };
+
+            return View(model);
         }
+
 
         [Authorize]
         public async Task<IActionResult> Details(int id)
@@ -96,24 +156,7 @@
                                                     {
                                                             Id = m.Id,
                                                             Name     = m.Name
-                                                    }).ToList();
-
-            //return new PartFormOutputViewModel
-            //{
-            //    PartTypes = responseData.PartTypes.Select(pt =>
-            //        new PartTypeSelectViewModel
-            //        {
-            //            Id = pt.Id,
-            //            Name = pt.Name
-            //        }).ToArray(),
-
-            //    Manufacturers = responseData.Manufacturers.Select(m =>
-            //        new ManufacturerSelectViewModel
-            //        {
-            //            Id = m.Id,
-            //            Name = m.Name
-            //        }).ToArray()
-            //};
+                                                    }).ToList();                       
             
         }
 

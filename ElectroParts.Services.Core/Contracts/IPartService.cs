@@ -7,7 +7,7 @@
 
     public interface IPartService:IBaseService, IDevicePartOperations
     {
-        Task<ServiceResponse<IEnumerable<GetPartsResponseData>>> GetAllByPageAsync(GetPartsRequestData requestData);
+        Task<ServiceResponse<GetPartsPageResponseData>> GetAllByPageAsync(GetPartsRequestData requestData);
         Task<ServiceResponse<GetPartDetailsResponseData?>> GetDetailsAsync(int partId);
         Task<ServiceResponse> AddAsync(AddPartRequestData requestData, string userId);
         Task<ServiceResponse> UpdateAsync(UpdatePartRequestData requestData);

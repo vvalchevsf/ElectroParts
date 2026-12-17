@@ -40,57 +40,92 @@
             this.logger = logger;
         }
 
-        public async Task<ServiceResponse<IEnumerable<GetPartsResponseData>>> GetAllByPageAsync(GetPartsRequestData requestData)
+
+        public async Task<ServiceResponse<GetPartsPageResponseData>> GetAllByPageAsync(
+            GetPartsRequestData requestData)
         {
             ICollection<ValidationResult> validationResults = new List<ValidationResult>();
+
             if (!BasicModelValidator.IsValid(requestData, validationResults))
             {
-                return CreateResponse<IEnumerable<GetPartsResponseData>>(
+                return CreateResponse<GetPartsPageResponseData>(
                     ServiceResponseStatus.ValidationError, null, validationResults);
             }
 
             int skipEntries = (requestData.Page - 1) * requestData.TakeEntries;
+
             try
             {
-                int entries = await this.partRepository.CountEntriesAsync();
+                var query = this.partRepository.GetAllAsNoTracking();
+
+                if (!string.IsNullOrWhiteSpace(requestData.SearchTerm))
+                {
+                    string searchTerm = requestData.SearchTerm.Trim().ToLower();
+
+                    query = query.Where(p =>
+                        p.Name.ToLower().Contains(searchTerm) ||
+                        (p.ShortDescription != null &&
+                         p.ShortDescription.ToLower().Contains(searchTerm)));
+                }
+
+                if (requestData.PartTypeId > 0)
+                {
+                    query = query.Where(p => p.PartTypeId == requestData.PartTypeId);
+                }
+
+                int entries = await query.CountAsync();
+
+                var responseData = new GetPartsPageResponseData
+                {
+                    TotalEntries = entries
+                };
+
                 if (entries == 0)
                 {
-                    return CreateResponse<IEnumerable<GetPartsResponseData>>(
-                                ServiceResponseStatus.NotEntries, Array.Empty<GetPartsResponseData>(), "Няма намерени записи");
+                    return CreateResponse<GetPartsPageResponseData>(
+                        ServiceResponseStatus.NotEntries,
+                        responseData,
+                        "Няма намерени записи");
                 }
 
                 if (skipEntries >= entries)
                 {
-                    return CreateResponse<IEnumerable<GetPartsResponseData>>(ServiceResponseStatus.InvalidInput, null,
+                    return CreateResponse<GetPartsPageResponseData>(
+                        ServiceResponseStatus.InvalidInput,
+                        responseData,
                         "Невалиден номер на страница.");
                 }
 
-                var data = await this.partRepository
-                   .GetAllAsNoTracking()
-                   .OrderBy(p => p.Name.ToLower())
-                   .ThenBy(p => p.Id)
-                   .Skip(skipEntries)
-                   .Take(requestData.TakeEntries)
-                   .Select(d => new GetPartsResponseData
-                   {
-                       Id = d.Id,
-                       Name = d.Name,
-                       PartTypeName = d.PartType.Name,                       
-                       ManufacturerId = d.ManufacturerId,
-                       ManufacturerName = d.Manufacturer.Name,
-                       ShortDescription=d.ShortDescription
-                   })
-                   .ToArrayAsync();
+                responseData.Parts = await query
+                    .OrderBy(p => p.Name.ToLower())
+                    .ThenBy(p => p.Id)
+                    .Skip(skipEntries)
+                    .Take(requestData.TakeEntries)
+                    .Select(p => new GetPartResponseData
+                    {
+                        Id = p.Id,
+                        Name = p.Name,
+                        PartTypeName = p.PartType.Name,
+                        ManufacturerId = p.ManufacturerId,
+                        ManufacturerName = p.Manufacturer.Name,
+                        ShortDescription = p.ShortDescription
+                    })
+                    .ToArrayAsync();
 
-                return CreateResponse<IEnumerable<GetPartsResponseData>>(ServiceResponseStatus.Success, data);
+                return CreateResponse<GetPartsPageResponseData>(
+                    ServiceResponseStatus.Success, responseData);
             }//End of try block
             catch (Exception ex)
             {
                 this.logger.LogError(ex, "An error occurred while retrieving parts.");
-                return CreateResponse<IEnumerable<GetPartsResponseData>>
-                    (ServiceResponseStatus.GeneralError, null, "Възникна грешка при извличането на части.");
-            }//End of catch block            
+
+                return CreateResponse<GetPartsPageResponseData>(
+                    ServiceResponseStatus.GeneralError,
+                    null,
+                    "Възникна грешка при извличането на части.");
+            }//End of catch block 
         }//End of GetAllByPageAsync method
+
 
 
         public async Task<ServiceResponse<GetPartDetailsResponseData?>> GetDetailsAsync(int partId)

@@ -7,6 +7,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Security.Claims;
+    using static ElectroParts.Common.ApplicationConstants;
 
     [Area("Administration")]
     [Authorize(Roles = "Administrator")]
@@ -20,11 +21,12 @@
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int page = 1)
+        public async Task<IActionResult> Index(int page = DefaultPageNumber)
         {
             GetUsersRequestData requestData = new()
             {
-                Page = 1
+                Page = page,
+                TakeEntries=DefaultTakeEntries
             };
             
             var countResponse = await this.usersService.GetEntriesCountAsync();

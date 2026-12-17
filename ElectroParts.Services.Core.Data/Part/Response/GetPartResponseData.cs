@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.Data.Part.Response
 {
-    public class GetPartsResponseData
+    public class GetPartResponseData
     {
         public int Id { get; set; }
 

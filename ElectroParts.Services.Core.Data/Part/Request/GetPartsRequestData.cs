@@ -11,5 +11,7 @@
         [Range(1, ApplicationConstants.MaxTakeEntriesPerPage, ErrorMessage = "Заявените записи трябва да бъдат между 1 и {1}")]
         public int TakeEntries { get; set; }
             = ApplicationConstants.DefaultTakeEntries;
+        public string? SearchTerm { get; set; }
+        public int PartTypeId { get; set; }
     }
 }

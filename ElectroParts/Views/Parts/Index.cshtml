@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ElectroParts.Web.ViewModels.Part.PartListViewModel>
+﻿@model ElectroParts.Web.ViewModels.Part.PartsListViewModel
 
 @{
     ViewData["Title"] = "Части";
@@ -6,50 +6,87 @@
 
 <h1>Каталог на частите</h1>
 
+<form asp-controller="Parts" asp-action="Index" method="get" class="row g-2 mb-3">
+
+    <div class="col-md-5">
+        <input asp-for="SearchTerm"
+               class="form-control"
+               placeholder="Търси по име или кратко описание..." />
+    </div>
+
+    <div class="col-md-4">
+        <select asp-for="PartTypeId"
+                asp-items="Model.PartTypes"
+                class="form-select">
+            <option value="0">Всички типове</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary">
+            Търси
+        </button>
+
+        <a asp-controller="Parts"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Изчисти
+        </a>
+    </div>
+
+</form>
 
 @if (User.Identity?.IsAuthenticated == true)
 {
-    <a asp-controller="Parts"
-       asp-action="Create"
-       class="btn btn-primary mb-3">
-        Добави част
-    </a>
+    <p>
+        <a asp-controller="Parts"
+           asp-action="Create"
+           class="btn btn-primary">
+            Добави част
+        </a>
+    </p>
 }
 
+@await Html.PartialAsync("_PartsTablePartial", Model.Parts)
 
-@if (Model.Any())
+@if (Model.TotalPages > 1)
 {
-    <table class="table table-striped table-hover">
-        <thead>
-            <tr>
-                <th>Име</th>
-                <th>Тип</th>
-                <th>Производител</th>
-                <th>Кратко описание</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var part in Model)
+    <nav aria-label="Навигация по страници">
+        <ul class="pagination justify-content-center">
+
+            <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(Model.CurrentPage - 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-partTypeId="@Model.PartTypeId">
+                    Предишна
+                </a>
+            </li>
+
+            @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
             {
-                <tr>
-                    <td>
-                        <a asp-controller="Parts"
-                           asp-action="Details"
-                           asp-route-id="@part.Id">
-                            @part.Name
-                        </a>
-                    </td>
-                    <td>@part.PartTypeName</td>
-                    <td>@part.ManufacturerName</td>
-                    <td>@(part.ShortDescription ?? "Няма данни")</td>
-                </tr>
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@pageNumber"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-partTypeId="@Model.PartTypeId">
+                        @pageNumber
+                    </a>
+                </li>
             }
-        </tbody>
-    </table>
-}
-else
-{
-    @await Html.PartialAsync(
-        "_EmptyListMessagePartial",
-        "Все още няма добавени части.")
+
+            <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(Model.CurrentPage + 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-partTypeId="@Model.PartTypeId">
+                    Следваща
+                </a>
+            </li>
+
+        </ul>
+    </nav>
 }

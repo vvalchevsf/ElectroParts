@@ -10,6 +10,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
+    using static ElectroParts.Common.ApplicationConstants;
 
     public class DevicesController : BaseController
     {
@@ -31,14 +32,12 @@
 
 
         [HttpGet]
-        public async Task<IActionResult> Index(int page = 1,string? searchTerm = null,int deviceTypeId = 0)
+        public async Task<IActionResult> Index(int page = DefaultPageNumber,string? searchTerm = null,int deviceTypeId = 0)
         {
-            const int takeEntries = 10;
-
-            var requestData = new GetDevicesRequestData
+           var requestData = new GetDevicesRequestData
             {
                 Page = page,
-                TakeEntries = takeEntries,
+                TakeEntries = DefaultTakeEntries,
                 SearchTerm = searchTerm,
                 DeviceTypeId = deviceTypeId
             };
@@ -50,7 +49,7 @@
                 int totalEntries = devicesResponse.Data?.TotalEntries ?? 0;
 
                 int lastPage = (int)Math.Ceiling(
-                    (double)totalEntries / takeEntries);
+                    (double)totalEntries / requestData.TakeEntries);
 
                 return RedirectToAction(nameof(Index), new
                 {
@@ -68,7 +67,7 @@
 
                 return RedirectToAction(nameof(Index), new
                 {
-                    page = 1,
+                    page = DefaultPageNumber,
                     searchTerm,
                     deviceTypeId
                 });
@@ -80,10 +79,10 @@
             {
                 SearchTerm = searchTerm,
                 CurrentPage = page,
-                TakeEntries = takeEntries,
+                TakeEntries = requestData.TakeEntries,
                 TotalEntries = devicesResponse.Data?.TotalEntries ?? 0,
                 TotalPages = (int)Math.Ceiling(
-                    (double)(devicesResponse.Data?.TotalEntries ?? 0) / takeEntries),
+                    (double)(devicesResponse.Data?.TotalEntries ?? 0) / requestData.TakeEntries),
 
                 Devices = devicesResponse.Data?.Devices.Select(d => new DeviceListViewModel
                 {
@@ -282,8 +281,11 @@
 
             var parts = await this.partService.GetAllByPageAsync(
                 new GetPartsRequestData
-                {
-                   
+                { 
+                    Page=DefaultPageNumber,
+                    TakeEntries= MaxTakeEntriesPerPage
+
+
                 });
 
             var linkedPartIds = device.Data.Parts.Select(p => p.Id).ToHashSet();
@@ -292,7 +294,7 @@
             {
                 DeviceId = device.Data.Id,
                 DeviceName = device.Data.Name,
-                AvailableParts = parts.Data
+                AvailableParts = parts.Data.Parts
                     .Where(p => !linkedPartIds.Contains(p.Id))
                     .Select(p => new PartSelectViewModel
                     {

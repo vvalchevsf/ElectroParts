@@ -2,7 +2,7 @@
 {
     using ElectroParts.Services.Core.Data.Device.Response;
 
-    public class GetPartDetailsResponseData : GetPartsResponseData
+    public class GetPartDetailsResponseData : GetPartResponseData
     {
         public string? Description { get; set; }
 
