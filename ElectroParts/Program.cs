@@ -24,6 +24,8 @@ namespace ElectroParts
             builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
             builder.Services.AddScoped<IPartTypeService, PartTypeService>();
             builder.Services.AddScoped<IDeviceTypeService, DeviceTypeService>();
+            //Add Administration Area services to the container.
+            builder.Services.AddScoped<IUsersService, UsersService>();
 
             // Add repositories to the container.
             builder.Services.AddScoped<IDeviceRepository, DeviceRepository>();
@@ -57,8 +59,6 @@ namespace ElectroParts
                         return Task.CompletedTask;
                     }
             );
-
-
 
             builder.Services.AddControllersWithViews();
 

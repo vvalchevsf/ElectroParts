@@ -230,13 +230,13 @@
         {
             try
             {
-                int count = await manufacturerRepository.CountEntriesAsync();
+                int count = await this.manufacturerRepository.CountEntriesAsync();
                 return CreateResponse<int>(ServiceResponseStatus.Success, count);
             }//End of try block
             catch (Exception ex) 
             {
-                this.logger.LogError(ex, "An error occurred while removing a part type.");
-                return CreateResponse<int>(ServiceResponseStatus.GeneralError,default, "Възникна грешка при изтриването на производителя.");
+                this.logger.LogError(ex, "An error occurred while retrieving the number of manufacturers.");
+                return CreateResponse<int>(ServiceResponseStatus.GeneralError,default, "Възникна грешка при извличането на броя производители.");
             }//End of catch block
         }//End of GetEntriesCountAsync method
     } 
