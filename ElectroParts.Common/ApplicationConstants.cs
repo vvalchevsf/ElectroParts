@@ -7,7 +7,7 @@ namespace ElectroParts.Common
         public const string DateTimeFormat = "dd.MM.yyyy HH:mm";
               
         public const int MaxTakeEntriesPerPage = 20;
-        public const int DefaultTakeEntries = 2;
+        public const int DefaultTakeEntries = 10;//Number of entries per page
         public const int MaxPageNumber = 100;
         public const int DefaultPageNumber = 1;
 
