@@ -30,24 +30,78 @@
         }
 
 
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public async Task<IActionResult> Index(int page = 1,string? searchTerm = null,int deviceTypeId = 0)
         {
+            const int takeEntries = 10;
+
             var requestData = new GetDevicesRequestData
             {
-                
+                Page = page,
+                TakeEntries = takeEntries,
+                SearchTerm = searchTerm,
+                DeviceTypeId = deviceTypeId
             };
 
-            var devices = await deviceService.GetAllByPageAsync(requestData);
-
-            var model = devices.Data.Select(d => new DeviceListViewModel
+            var devicesResponse = await this.deviceService.GetAllByPageAsync(requestData);
+           
+            if (devicesResponse.Status == ServiceResponseStatus.InvalidInput)
             {
-                Id = d.Id,
-                Name = d.Name,
-                Model = d.Model,
-                DeviceTypeName = d.DeviceTypeName,
-                ManufacturerId = d.ManufacturerId,
-                ManufacturerName = d.ManufacturerName
-            }).ToList();
+                int totalEntries = devicesResponse.Data?.TotalEntries ?? 0;
+
+                int lastPage = (int)Math.Ceiling(
+                    (double)totalEntries / takeEntries);
+
+                return RedirectToAction(nameof(Index), new
+                {
+                    page = lastPage,
+                    searchTerm,
+                    deviceTypeId
+                });
+            }
+
+            if (devicesResponse.Status != ServiceResponseStatus.Success &&
+                devicesResponse.Status != ServiceResponseStatus.NotEntries)
+            {
+                TempData["ErrorMessage"] =
+                    "Възникна грешка при зареждането на устройствата.";
+
+                return RedirectToAction(nameof(Index), new
+                {
+                    page = 1,
+                    searchTerm,
+                    deviceTypeId
+                });
+            }
+
+            var deviceTypesResponse = await this.deviceTypeService.GetAllAsync();
+
+            var model = new DevicesListViewModel
+            {
+                SearchTerm = searchTerm,
+                CurrentPage = page,
+                TakeEntries = takeEntries,
+                TotalEntries = devicesResponse.Data?.TotalEntries ?? 0,
+                TotalPages = (int)Math.Ceiling(
+                    (double)(devicesResponse.Data?.TotalEntries ?? 0) / takeEntries),
+
+                Devices = devicesResponse.Data?.Devices.Select(d => new DeviceListViewModel
+                {
+                    Id = d.Id,
+                    Name = d.Name,
+                    Model = d.Model,
+                    DeviceTypeName = d.DeviceTypeName,
+                    ManufacturerId = d.ManufacturerId,
+                    ManufacturerName = d.ManufacturerName
+                }).ToList() ?? new List<DeviceListViewModel>(),
+
+                DeviceTypeId = deviceTypeId,
+
+                DeviceTypes = deviceTypesResponse.Data.Select(dt => new SelectListItem                                    {
+                                                                    Value = dt.Id.ToString(),
+                                                                    Text = dt.Name
+                                                                }).ToList()
+            };
 
             return View(model);
         }

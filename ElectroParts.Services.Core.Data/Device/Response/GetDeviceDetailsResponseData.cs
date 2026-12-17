@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.Data.Device.Response
 {
-    public class GetDeviceDetailsResponseData:GetDevicesResponseData
+    public class GetDeviceDetailsResponseData:GetDeviceResponseData
     {
        
         public string? Description { get; set; }

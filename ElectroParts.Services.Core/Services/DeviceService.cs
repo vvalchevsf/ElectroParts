@@ -36,54 +36,74 @@
             this.logger= logger;
         }//End of constructor
 
-        public async Task<ServiceResponse<IEnumerable<GetDevicesResponseData>>> GetAllByPageAsync(GetDevicesRequestData requestData)
+        public async Task<ServiceResponse<GetDevicesPageResponseData>> GetAllByPageAsync(GetDevicesRequestData requestData)
         {
             ICollection<ValidationResult> validationResults = new List<ValidationResult>();
             if (!BasicModelValidator.IsValid(requestData, validationResults))
             {
-                return CreateResponse<IEnumerable<GetDevicesResponseData>>(
+                return CreateResponse<GetDevicesPageResponseData>(
                     ServiceResponseStatus.ValidationError, null, validationResults);
             }
 
             int skipEntries = (requestData.Page - 1) * requestData.TakeEntries;
             try
             {
-                int entries = await this.deviceRepository.CountEntriesAsync();
+                var query = this.deviceRepository.GetAllAsNoTracking();
+
+                if (!string.IsNullOrWhiteSpace(requestData.SearchTerm))
+                {
+                    string searchTerm = requestData.SearchTerm.Trim().ToLower();
+
+                    query = query.Where(d =>
+                        d.Name.ToLower().Contains(searchTerm) ||
+                        (d.Model != null && d.Model.ToLower().Contains(searchTerm)));
+                }
+
+                if (requestData.DeviceTypeId > 0)
+                {
+                    query = query.Where(d => d.DeviceTypeId == requestData.DeviceTypeId);
+                }
+                int entries = await query.CountAsync();
+
+                var responseData = new GetDevicesPageResponseData
+                {
+                    TotalEntries = entries
+                };
+
+
                 if (entries == 0)
                 {
-                    return CreateResponse<IEnumerable<GetDevicesResponseData>>(
-                                ServiceResponseStatus.NotEntries, Array.Empty<GetDevicesResponseData>(), "Няма намерени записи");
+                    return CreateResponse<GetDevicesPageResponseData>(
+                                ServiceResponseStatus.NotEntries,responseData, "Няма намерени записи");
                 }
 
                 if (skipEntries >= entries)
                 {
-                    return CreateResponse<IEnumerable<GetDevicesResponseData>>(ServiceResponseStatus.InvalidInput, null,
+                    return CreateResponse<GetDevicesPageResponseData>(ServiceResponseStatus.InvalidInput, responseData,
                         "Невалиден номер на страница.");
                 }
+                responseData.Devices = await query
+                                           .OrderBy(d => d.Name.ToLower())
+                                           .ThenBy(d=>d.Model)                  
+                                           .Skip(skipEntries)
+                                           .Take(requestData.TakeEntries)
+                                           .Select(d => new GetDeviceResponseData
+                                           {
+                                               Id = d.Id,
+                                               Name = d.Name,
+                                               Model = d.Model,
+                                               DeviceTypeName = d.DeviceType.Name,
+                                               ManufacturerId = d.ManufacturerId,
+                                               ManufacturerName = d.Manufacturer.Name
+                                           })
+                                           .ToArrayAsync();                
 
-                var data = await this.deviceRepository
-                   .GetAllAsNoTracking()
-                   .OrderBy(d => d.Name.ToLower())
-                   .ThenBy(d=>d.Model)                  
-                   .Skip(skipEntries)
-                   .Take(requestData.TakeEntries)
-                   .Select(d => new GetDevicesResponseData
-                   {
-                       Id = d.Id,
-                       Name = d.Name,
-                       Model = d.Model,
-                       DeviceTypeName = d.DeviceType.Name,
-                       ManufacturerId = d.ManufacturerId,
-                       ManufacturerName = d.Manufacturer.Name
-                   })
-                   .ToArrayAsync();
-
-                return CreateResponse<IEnumerable<GetDevicesResponseData>>(ServiceResponseStatus.Success, data);
+                return CreateResponse<GetDevicesPageResponseData>(ServiceResponseStatus.Success, responseData);
             }//End of try block
             catch (Exception ex)
             {
                 this.logger.LogError(ex, "An error occurred while retrieving devices.");
-                return CreateResponse<IEnumerable<GetDevicesResponseData>>
+                return CreateResponse<GetDevicesPageResponseData>
                     (ServiceResponseStatus.GeneralError, null, "Възникна грешка при извличането на устройства.");
             }//End of catch block            
         }//End of GetAllByPageAsync method

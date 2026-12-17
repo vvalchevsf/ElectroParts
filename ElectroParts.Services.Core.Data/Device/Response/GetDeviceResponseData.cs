@@ -1,6 +1,6 @@
 ﻿namespace ElectroParts.Services.Core.Data.Device.Response
 {
-    public class GetDevicesResponseData
+    public class GetDeviceResponseData
     {
         public int Id { get; set; }
 
@@ -13,5 +13,6 @@
         public int ManufacturerId { get; set; }
 
         public string ManufacturerName { get; set; } = null!;
+                
     }
 }

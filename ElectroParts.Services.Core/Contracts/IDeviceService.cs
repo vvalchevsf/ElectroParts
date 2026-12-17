@@ -7,7 +7,7 @@
 
     public interface IDeviceService: IBaseService, IDevicePartOperations
     {
-        Task<ServiceResponse<IEnumerable<GetDevicesResponseData>>> GetAllByPageAsync(GetDevicesRequestData requestData);
+        Task<ServiceResponse<GetDevicesPageResponseData>> GetAllByPageAsync(GetDevicesRequestData requestData);
         Task<ServiceResponse<GetDeviceDetailsResponseData?>> GetDetailsAsync( int deviceId);
 
         Task <ServiceResponse> AddAsync(AddDeviceRequestData requestData, string userId);
