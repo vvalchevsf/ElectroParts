@@ -186,8 +186,37 @@
             }//End of catch block
         }//End of GetEntriesCountAsync method
 
+        public async Task<ServiceResponse<GetUsersRoleCountsResponseData>> GetUsersRoleCountsAsync()
+        {
+            try
+            {
+                int totalUsers = await this.userManager.Users.CountAsync();
 
+                IList<IdentityUser> administrators =
+                    await this.userManager.GetUsersInRoleAsync("Administrator");
 
+                int totalAdministrators = administrators.Count;
+
+                GetUsersRoleCountsResponseData userCountsByRole = new()
+                {
+                    Administrators = totalAdministrators,
+                    RegularUsers = totalUsers - totalAdministrators
+                };
+
+                return CreateResponse(
+                    ServiceResponseStatus.Success,
+                    userCountsByRole);
+            }//End of try block
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "An error occurred while retrieving user counts by role.");
+
+                return CreateResponse<GetUsersRoleCountsResponseData>(
+                    ServiceResponseStatus.GeneralError,
+                    null,
+                    "Възникна грешка при извличането на броя потребители по роли.");
+            }//End of catch block
+        }//End of GetUsersRoleCountsAsync method
 
 
     }

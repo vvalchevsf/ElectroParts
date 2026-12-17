@@ -1,6 +1,84 @@
-﻿@{
-    ViewData["Title"] = "Administration Dashboard";
+﻿@model ElectroParts.Web.ViewModels.Administration.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Административно табло";
 }
 
-<h1>Administration Dashboard</h1>
-<p>Welcome to the administration area.</p>
+<div class="container-fluid">
+    <h2 class="mb-4">Административно табло</h2>
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Общо потребители</h6>
+                    <h2 class="mb-0">@Model.TotalUsers</h2>
+                    <hr />
+                    <div class="d-flex justify-content-between">
+                        <span>Администратори</span>
+                        <strong>@Model.TotalAdministrators</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Потребители</span>
+                        <strong>@Model.TotalRegularUsers</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Устройства</h6>
+                    <h2 class="mb-0">@Model.TotalDevices</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Части</h6>
+                    <h2 class="mb-0">@Model.TotalParts</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Производители</h6>
+                    <h2 class="mb-0">@Model.TotalManufacturers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Типове устройства</h6>
+                    <h2 class="mb-0">@Model.TotalDeviceTypes</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Типове части</h6>
+                    <h2 class="mb-0">@Model.TotalPartTypes</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+</div>

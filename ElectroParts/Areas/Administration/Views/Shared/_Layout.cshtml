@@ -1,4 +1,4 @@
-﻿```cshtml
+﻿cshtml
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -25,13 +25,28 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="Administration" asp-controller="Dashboard" asp-action="Index">Табло</a>
+                            <a class="nav-link" href="/Administration/Dashboard/Index">Табло</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="Administration" asp-controller="Users" asp-action="Index">Потребители</a>
+                            <a class="nav-link" href="/Administration/Users/Index">Потребители</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Към сайта</a>
+                            <a class="nav-link" href="/Devices/Index">Устройства</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Parts/Index">Части</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Manufacturers/Index">Производители</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/DeviceTypes/Index">Типове устройства</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/PartTypes/Index">Типове части</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Home/Index">Към сайта</a>
                         </li>
                     </ul>
 
@@ -59,4 +74,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-```

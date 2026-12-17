@@ -11,5 +11,7 @@
 
         Task<ServiceResponse> ChangeRoleAsync(string userId, string currentUserId);
 
+        Task<ServiceResponse<GetUsersRoleCountsResponseData>> GetUsersRoleCountsAsync();
+
     }
 }
