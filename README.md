@@ -6,7 +6,7 @@ ElectroParts is an ASP.NET Core MVC web application for browsing and managing a 
 
 The application uses Entity Framework Core and Microsoft SQL Server for data persistence. ASP.NET Core Identity provides user authentication, role-based authorization, and account management.
 
-**Project status:** This is an intermediate development version. Further improvements and testing are planned before the final submission for the Retake Exam on December 18, 2026.
+**Project status:** Developed as a project for the SoftUni ASP.NET Advanced Retake Exam on December 18, 2026.
 
 ## Technologies
 
@@ -78,7 +78,7 @@ For another environment, configure the appropriate connection string in the rele
 - Browse electronic devices and their details.
 - Browse electronic parts and their details.
 - Browse manufacturers.
-- Create and edit catalog entries as an authenticated user.
+- Create and manage catalog entries as an authenticated user.
 - Associate parts with devices and manage these relationships.
 - Search and filter devices by name, model, and device type.
 - Search and filter parts by name, short description, and part type.
@@ -96,7 +96,7 @@ For another environment, configure the appropriate connection string in the rele
 - Administrative dashboard with application statistics.
 - User listing with pagination.
 - User role management.
-- Protection against administrators removing their own privileges and demoting the last administrator.
+- Protection against administrators changing their own role and demoting the last administrator.
 
 ### Validation and Error Handling
 
@@ -144,15 +144,15 @@ Entity relationships and database constraints are configured through Entity Fram
 - ASP.NET Core Identity handles authentication.
 - Role-based authorization protects administrative functionality.
 - Authorized operations are restricted according to user roles.
-- Razor forms use anti-forgery protection for state-changing requests.
+- POST requests use anti-forgery validation.
 - Entity Framework Core parameterizes LINQ queries.
 - Razor provides automatic HTML encoding for ordinary displayed values.
 - Validation is performed on both client and server sides.
 
 ## Notes
 
-This README describes an intermediate development version of ElectroParts.
-
-The application is still under development. Additional improvements and unit testing are planned before the final submission.
+This version was prepared for the SoftUni ASP.NET Advanced Retake Exam on December 18, 2026.
 
 The default database configuration is intended for local development. Before deploying to another environment, configure an appropriate database connection string and review the authentication and security settings.
+
+Unit tests and service-layer code coverage are not included in this version.

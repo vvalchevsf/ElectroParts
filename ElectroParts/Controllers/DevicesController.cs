@@ -331,7 +331,11 @@
             
             if (removed.Status != ServiceResponseStatus.Success)
             {
-                return NotFound($"Грешка => {removed.Status}  => {removed.ErrorsMessage}");
+                TempData["ErrorMessage"] = "Възникна грешка при премахването на частта от устройството.";               
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Частта е премахната успешно от устройството.";
             }
 
             return RedirectToAction(nameof(Details), new { id });
